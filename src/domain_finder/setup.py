@@ -2,10 +2,10 @@
 
 Everything lives in one folder, read by the command and by the MCP server:
 
-  ~/.config/wordmark-domains/config.yaml   preferences, merged after the defaults
-  ~/.config/wordmark-domains/.env          API keys (chmod 600), loaded without overriding the environment
+  ~/.config/domain-finder/config.yaml   preferences, merged after the defaults
+  ~/.config/domain-finder/.env          API keys (chmod 600), loaded without overriding the environment
 
-`WORDMARK_DOMAINS_HOME` (or `XDG_CONFIG_HOME`) moves this folder, but never
+`DOMAIN_FINDER_HOME` (or `XDG_CONFIG_HOME`) moves this folder, but never
 into a git repository: the tool refuses to write a key there, even if git
 would ignore the file.
 Keys are never shown: the status only says "set" or "missing".
@@ -30,22 +30,22 @@ API_KEYS = {
 }
 
 CONFIG_HEADER = (
-    "# wordmark-domains preferences, merged after the package defaults.\n"
-    "# Edit by hand or with: wordmark-domains setup set dotted.key=value\n"
+    "# domain-finder preferences, merged after the package defaults.\n"
+    "# Edit by hand or with: domain-finder setup set dotted.key=value\n"
 )
 ENV_TEMPLATE = (
-    "# wordmark-domains API keys, all optional. One NAME=value line per key.\n"
+    "# domain-finder API keys, all optional. One NAME=value line per key.\n"
     "# Only you can read this file (chmod 600). Do not share it, do not commit it.\n"
-    "# Fill it with: wordmark-domains setup key NAME   (hidden input)\n"
+    "# Fill it with: domain-finder setup key NAME   (hidden input)\n"
     + "".join(f"# {name}=\n" for name in API_KEYS)
 )
 _SECRET_NAME = re.compile(r"[A-Z][A-Z0-9_]*")
 
 
 def home() -> Path:
-    if custom := os.environ.get("WORDMARK_DOMAINS_HOME"):
+    if custom := os.environ.get("DOMAIN_FINDER_HOME"):
         return Path(custom).expanduser()
-    return Path(os.environ.get("XDG_CONFIG_HOME") or "~/.config").expanduser() / "wordmark-domains"
+    return Path(os.environ.get("XDG_CONFIG_HOME") or "~/.config").expanduser() / "domain-finder"
 
 
 def config_path() -> Path:
@@ -82,7 +82,7 @@ def inside_git_repo(path: Path) -> Path | None:
 def _refuse_repo(path: Path) -> None:
     if repo := inside_git_repo(path):
         raise ValueError(f"{path} is inside the git repository {repo}. API keys live outside "
-                         "any repository (default ~/.config/wordmark-domains), even if git ignores them.")
+                         "any repository (default ~/.config/domain-finder), even if git ignores them.")
 
 
 def init() -> dict:
@@ -119,7 +119,7 @@ def set_values(pairs: list[str]) -> dict:
         if not sep or not key:
             raise ValueError(f"expected key=value: {pair!r}")
         if _SECRET_NAME.fullmatch(key):
-            raise ValueError(f"{key} looks like an API key: use `wordmark-domains setup key {key}`")
+            raise ValueError(f"{key} looks like an API key: use `domain-finder setup key {key}`")
         value = yaml.safe_load(raw) if raw.strip() else None
         node = data
         *parents, leaf = key.split(".")

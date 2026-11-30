@@ -1,6 +1,6 @@
 import os
 
-from wordmark_domains import apicheck, env
+from domain_finder import apicheck, env
 
 
 def test_env_load_does_not_override(tmp_path, monkeypatch):

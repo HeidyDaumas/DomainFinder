@@ -1,8 +1,8 @@
 # Metadata read by Codex and ChatGPT (OpenAI Agent Skills format).
 # Claude Code ignores this file and only reads SKILL.md.
 interface:
-  display_name: "Wordmark Domains: update"
-  short_description: "Checks for a newer wordmark-domains version and asks whether to install it."
+  display_name: "DomainFinder"
+  short_description: "Names from common English words, .com and .ai free or for sale, ranked by price. No trademark check."
   brand_color: "#2F6F4E"
 
 policy:

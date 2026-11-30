@@ -1,6 +1,6 @@
 import json
 
-from wordmark_domains import dashboard
+from domain_finder import dashboard
 
 
 def _run(tmp_path, name="forge-x"):

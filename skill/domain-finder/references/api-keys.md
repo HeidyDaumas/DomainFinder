@@ -7,7 +7,7 @@ immediate purchase price of Afternic listings that can be bought at GoDaddy.
 No API gives the price of a "price request" listing or of a sale hosted
 elsewhere (Atom, Spaceship, Sedo…).
 
-Check the sources: `wordmark-domains apis`. The command also shows the
+Check the sources: `domain-finder apis`. The command also shows the
 public IP address the APIs see.
 
 | Variable | Source | What it adds | What it does not give |
@@ -18,7 +18,7 @@ public IP address the APIs see.
 | `TLDSPY_API_KEY` | TLDSpy | price list from 45 registrars, .fr included (integration not written) | the whole aftermarket |
 
 Variables are read from the environment or from
-`~/.config/wordmark-domains/.env`, filled with `wordmark-domains setup key NAME`
+`~/.config/domain-finder/.env`, filled with `domain-finder setup key NAME`
 (hidden input). Never in the project folder: the tool refuses to write a key
 inside a git repository, even in an ignored file.
 
@@ -27,8 +27,8 @@ inside a git repository, even in an ignored file.
 1. Sign in at https://developer.godaddy.com/en/personal-access-token
    (ordinary GoDaddy account; redirects to the GoDaddy sign-in).
 2. Create a token ("API Tokens") and copy it: it starts with `gd_pat_`.
-3. `wordmark-domains setup key GODADDY_PAT` and paste the token (hidden input).
-4. Check: `wordmark-domains apis` → GoDaddy line `OK`.
+3. `domain-finder setup key GODADDY_PAT` and paste the token (hidden input).
+4. Check: `domain-finder apis` → GoDaddy line `OK`.
 
 Observed on 2026-11-30: HTTP 429 above about one request per second (the
 tool spaces its calls by 1.5 s). Two answers for a domain on the Afternic
@@ -43,11 +43,11 @@ for sale with no direct purchase (price request, offer).
    (`https://www.dynadot.com/account/domain/setting/api.html`).
 2. Click the link that **unlocks** API access on that page.
 3. Enter the **IP address** of the machine that will call the API (the one
-   shown by `wordmark-domains apis`), then "Set IP Address". CIDR accepted.
+   shown by `domain-finder apis`), then "Set IP Address". CIDR accepted.
 4. Copy the **Production Key** (shared by the Legacy v3 and RESTful v2 APIs).
    The **Secret Key** is only for signing the RESTful API: not needed here.
-5. `wordmark-domains setup key DYNADOT_API_KEY`, paste the key, wait **10 minutes**.
-6. Check: `wordmark-domains apis`. "invalid key" = step 2 or 3 missing, or
+5. `domain-finder setup key DYNADOT_API_KEY`, paste the key, wait **10 minutes**.
+6. Check: `domain-finder apis`. "invalid key" = step 2 or 3 missing, or
    propagation still running.
 
 "Regular" account: one domain per call, 60 calls per minute. Since the key
@@ -62,7 +62,7 @@ cover the need.
 
 ## Safety
 
-- Keys only go in `~/.config/wordmark-domains/.env`, outside any repository,
+- Keys only go in `~/.config/domain-finder/.env`, outside any repository,
   never in a prompt or a report. A key pasted in a conversation should be
   **revoked and regenerated** once the work is done.
 - GoDaddy responses are cached without the authorization header; Dynadot

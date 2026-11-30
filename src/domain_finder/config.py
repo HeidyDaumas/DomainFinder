@@ -1,5 +1,5 @@
 """Configuration loading, in this order (the last one wins):
-package defaults → onboarding preferences (~/.config/wordmark-domains/config.yaml)
+package defaults → onboarding preferences (~/.config/domain-finder/config.yaml)
 → --config file → command-line options. API keys from the user folder (.env)
 are loaded along the way, without overriding the environment."""
 
@@ -24,7 +24,7 @@ def _deep_merge(base: dict, override: dict) -> dict:
 
 
 def defaults() -> dict:
-    text = resources.files("wordmark_domains").joinpath("defaults.yaml").read_text(encoding="utf-8")
+    text = resources.files("domain_finder").joinpath("defaults.yaml").read_text(encoding="utf-8")
     return yaml.safe_load(text)
 
 

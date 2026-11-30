@@ -1,4 +1,4 @@
-"""wordmark-domains MCP server.
+"""domain-finder MCP server.
 
 - stdio (default): Claude Code, Codex CLI, any local MCP client.
 - Streamable HTTP (`--http`): ChatGPT, which needs a public HTTPS URL.
@@ -35,7 +35,7 @@ Steps: 0) setup_status on first use, 1) generate ~120 words on the theme,
 were not checked and that a trademark attorney must clear the names before
 anything is bought."""
 
-server = MCPServer(name="wordmark-domains", instructions=INSTRUCTIONS, version="0.1.0")
+server = MCPServer(name="domain-finder", instructions=INSTRUCTIONS, version="0.1.0")
 READ_ONLY = ToolAnnotations(readOnlyHint=True, openWorldHint=True)
 
 _jobs: dict[str, dict] = {}
@@ -159,7 +159,7 @@ def setup_status() -> dict:
     """Onboarding status on the machine that runs this server: config folder,
     which API keys are set (never their value), consent to reading sale pages,
     preferences (TLDs, price caps, budget, markets). Call it before the first
-    run. Keys are set on this machine (`wordmark-domains setup key NAME`),
+    run. Keys are set on this machine (`domain-finder setup key NAME`),
     then the server must be restarted."""
     from . import setup as S
     return S.status()
@@ -167,9 +167,9 @@ def setup_status() -> dict:
 
 @server.tool(annotations=READ_ONLY)
 def check_update() -> dict:
-    """Is a newer version of wordmark-domains available on the machine that runs
+    """Is a newer version of domain-finder available on the machine that runs
     this server? Fetches at most once a day. Installing the update is done on
-    that machine (`wordmark-domains update`), then the server is restarted."""
+    that machine (`domain-finder update`), then the server is restarted."""
     from . import update
     return update.check()
 
@@ -204,13 +204,13 @@ def serve(http: bool = False, host: str = "127.0.0.1", port: int = 8765,
                 allowed_origins=["https://chatgpt.com", "https://chat.openai.com",
                                  *[f"https://{a}" for a in allowed_hosts]])
     path = f"/{path_token.strip('/')}/mcp" if path_token else "/mcp"
-    print(f"wordmark-domains MCP: http://{host}:{port}{path}", flush=True)
+    print(f"domain-finder MCP: http://{host}:{port}{path}", flush=True)
     server.run("streamable-http", host=host, port=port, streamable_http_path=path,
                transport_security=security)
 
 
 def main() -> None:
-    ap = argparse.ArgumentParser(prog="wordmark-domains-mcp")
+    ap = argparse.ArgumentParser(prog="domain-finder-mcp")
     ap.add_argument("--http", action="store_true")
     ap.add_argument("--host", default="127.0.0.1")
     ap.add_argument("--port", type=int, default=8765)

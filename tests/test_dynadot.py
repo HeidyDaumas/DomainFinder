@@ -1,4 +1,4 @@
-from wordmark_domains import dynadot
+from domain_finder import dynadot
 
 
 def test_parse_available_with_price_and_premium_flag():
@@ -32,8 +32,8 @@ def test_parse_real_registration_and_renewal_format():
 
 
 def test_free_domain_gets_dynadot_price_and_conflict_is_flagged(net, cfg, monkeypatch):
-    from wordmark_domains.domains import Domains
-    from wordmark_domains.net import Response
+    from domain_finder.domains import Domains
+    from domain_finder.net import Response
     from conftest import ok
     monkeypatch.setenv(dynadot.ENV_KEY, "k")
     net.ns["zq.ai"] = []

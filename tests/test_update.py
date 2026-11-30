@@ -4,7 +4,7 @@ import subprocess
 
 import pytest
 
-from wordmark_domains import update as U
+from domain_finder import update as U
 
 
 def git(cwd, *args):
@@ -23,7 +23,7 @@ def repos(tmp_path, monkeypatch):
     git(dev, "commit", "-m", "v1")
     git(dev, "push", "origin", "HEAD:main")
     git(tmp_path, "clone", str(origin), str(inst))
-    monkeypatch.setenv("WORDMARK_DOMAINS_REPO", str(inst))
+    monkeypatch.setenv("DOMAIN_FINDER_REPO", str(inst))
     return dev, inst
 
 
@@ -72,7 +72,7 @@ def test_apply_fast_forwards_and_refuses_local_changes(repos):
 
 
 def test_not_a_git_checkout(tmp_path, monkeypatch):
-    monkeypatch.setenv("WORDMARK_DOMAINS_REPO", str(tmp_path / "nowhere"))
+    monkeypatch.setenv("DOMAIN_FINDER_REPO", str(tmp_path / "nowhere"))
     assert U.check()["status"] == "not_git"
 
 

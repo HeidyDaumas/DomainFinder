@@ -5,6 +5,6 @@ dist/
 build/
 .pytest_cache/
 .DS_Store
-# API keys never live in this repository: ~/.config/wordmark-domains/.env
+# API keys never live in this repository: ~/.config/domain-finder/.env
 .env
 .env.*

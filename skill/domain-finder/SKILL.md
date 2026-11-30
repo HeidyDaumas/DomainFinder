@@ -1,12 +1,12 @@
 ---
-name: wordmark-domains
+name: domain-finder
 description: "Suggests about a hundred brand names drawn from common English words (nouns, verbs, adjectives) on any theme, checks each word's .com and .ai (free at the registry, for sale on the aftermarket, price), ranks them from cheapest to most expensive and opens an HTML page to browse the results. Checks NO trademark. Use this skill when the user wants name ideas with available domains, asks whether word.com or word.ai is free or for sale and at what price, or wants a shortlist of domains within a budget, in any language. Examples: \"find names on the theme of the sea with the .com and .ai available\", \"which astronomy words have a .com under $3,000?\", \"how much is ember.ai?\", « trouve des noms sur le thème de la mer avec le .com et le .ai dispo »."
 ---
 
-# wordmark-domains
+# domain-finder
 
 You suggest about a hundred names drawn from common English words on a
-theme. The `wordmark-domains` command checks their domains and prices, then
+theme. The `domain-finder` command checks their domains and prices, then
 ranks them. Your job: pick good words, run the search, then report the
 result honestly, dashboard included. **No trademark is checked**: say so
 every time you report. If the user talks about filing a trademark, tell them
@@ -16,15 +16,15 @@ Reply in the user's language.
 
 ## Before anything: update check
 
-Once per session, before step 0, run `wordmark-domains update --check --json`
+Once per session, before step 0, run `domain-finder update --check --json`
 (it fetches at most once a day). Only if `status` is `update_available`,
-follow `../wordmark-domains-update/SKILL.md`: it asks the user whether to
+follow `../domain-finder-update/SKILL.md`: it asks the user whether to
 install the new version. Any other status, a failure, or a missing command:
 carry on silently.
 
 ## 0. First use: onboarding
 
-Run `wordmark-domains setup --json` (no terminal: MCP tool `setup_status`).
+Run `domain-finder setup --json` (no terminal: MCP tool `setup_status`).
 If `onboarded` is `false`, or the user asks to reconfigure, follow
 `references/onboarding.md`: extensions, budget, consent for protected sale
 pages, optional API keys. Then resume their request. If onboarding is
@@ -46,13 +46,13 @@ the theme is clear: go ahead.
 
 ## 2. Check the tool is there
 
-- With a terminal (Claude Code, Codex): `wordmark-domains --help`. If it is
+- With a terminal (Claude Code, Codex): `domain-finder --help`. If it is
   missing, tell the user to run `./install.sh` at the root of the
-  wordmark-domains repository, then stop.
+  domain-finder repository, then stop.
 - Without a terminal (ChatGPT): MCP tools `setup_status`, `filter_words`,
   `start_domain_search`, `get_screening`, `check_word` (section 7).
 
-For a single domain ("how much is ember.ai?"): `wordmark-domains check
+For a single domain ("how much is ember.ai?"): `domain-finder check
 ember`, or the MCP tool `check_word`. Skip steps 3 to 5.
 
 ## 3. Generate the words
@@ -75,14 +75,14 @@ the search with `--no-zipf`.
 ## 4. Filter, then search
 
 ```bash
-wordmark-domains filter --words words.csv --json      # free, no network
+domain-finder filter --words words.csv --json      # free, no network
 ```
 
 Replace rejected words (`rejected` field) with other words on the same
 theme, two rounds at most, then:
 
 ```bash
-wordmark-domains search --theme "<theme>" --words words.csv --json \
+domain-finder search --theme "<theme>" --words words.csv --json \
   [--budget-total 20000] [--max-price com=5000] [--tlds com,ai]
 ```
 
@@ -98,7 +98,7 @@ almost instant.
 <path>` on macOS) or give its path. To combine several searches:
 
 ```bash
-wordmark-domains dashboard --run <dir1> --run <dir2> --out shortlist.html
+domain-finder dashboard --run <dir1> --run <dir2> --out shortlist.html
 ```
 
 ## 6. Report
@@ -143,7 +143,7 @@ trademarks.
 - `PENDING`: a source did not answer; rerun later.
 
 The ranking puts first the words whose .com **and** .ai can both be bought,
-then sorts by total cost. Settings: `wordmark-domains config`.
+then sorts by total cost. Settings: `domain-finder config`.
 
 ## References
 

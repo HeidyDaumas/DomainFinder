@@ -156,7 +156,7 @@ class Domains:
         if (self.cfg.get("aftermarket") or {}).get("browser_fetch", True) is False:
             # declined at onboarding: no fetch with a browser fingerprint
             if r.note is None:
-                r.note = "price not read: sale page fetching is disabled (wordmark-domains setup)"
+                r.note = "price not read: sale page fetching is disabled (domain-finder setup)"
             return None, None, None
         url = aftermarket.sale_page_url(r.domain, r.sale_venue, r.sale_url or page_url)
         if not url:

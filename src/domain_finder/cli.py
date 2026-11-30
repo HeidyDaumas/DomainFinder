@@ -1,19 +1,19 @@
-"""The `wordmark-domains` command: brand names taken from common English words,
+"""The `domain-finder` command: brand names taken from common English words,
 .com and .ai domains (free, for sale, price), ranking and dashboard. No
 trademark is checked.
 
-  wordmark-domains setup   [init|set|key|done] [--json]   onboarding: preferences, API keys, status
-  wordmark-domains filter  --words words.csv             word filters only (free, no network)
-  wordmark-domains search  --theme sea --words words.csv  domains and prices, ranking, report, dashboard
-  wordmark-domains check   ember                         one word, JSON result
-  wordmark-domains dashboard --run DIR [--run DIR…]      HTML dashboard over one or more runs
-  wordmark-domains apis                                  which price sources are active
-  wordmark-domains config                                effective configuration
-  wordmark-domains update  [--check] [--snooze] [--json] check for a newer version, install it
-  wordmark-domains mcp     [--http --port 8765]          MCP server (ChatGPT, Claude Code, Codex)
+  domain-finder setup   [init|set|key|done] [--json]   onboarding: preferences, API keys, status
+  domain-finder filter  --words words.csv             word filters only (free, no network)
+  domain-finder search  --theme sea --words words.csv  domains and prices, ranking, report, dashboard
+  domain-finder check   ember                         one word, JSON result
+  domain-finder dashboard --run DIR [--run DIR…]      HTML dashboard over one or more runs
+  domain-finder apis                                  which price sources are active
+  domain-finder config                                effective configuration
+  domain-finder update  [--check] [--snooze] [--json] check for a newer version, install it
+  domain-finder mcp     [--http --port 8765]          MCP server (ChatGPT, Claude Code, Codex)
 
 For an agent: `--json` on setup, filter and search; check always returns JSON.
-API keys are read from the environment or from ~/.config/wordmark-domains/.env,
+API keys are read from the environment or from ~/.config/domain-finder/.env,
 never from the project folder.
 """
 
@@ -167,7 +167,7 @@ def cmd_setup(args) -> int:
         return 0
     if action == "set":
         if not rest:
-            print("usage: wordmark-domains setup set dotted.key=value [...]", file=sys.stderr)
+            print("usage: domain-finder setup set dotted.key=value [...]", file=sys.stderr)
             return 2
         try:
             applied = S.set_values(rest)
@@ -180,7 +180,7 @@ def cmd_setup(args) -> int:
         return 0
     if action == "key":
         if len(rest) != 1:
-            print("usage: wordmark-domains setup key NAME   (value typed hidden, or read from standard input)",
+            print("usage: domain-finder setup key NAME   (value typed hidden, or read from standard input)",
                   file=sys.stderr)
             return 2
         name = rest[0]
@@ -278,7 +278,7 @@ def cmd_update(args) -> int:
         for c in info.get("changes") or []:
             print(f"  {c}")
         if st == "update_available":
-            print("install: wordmark-domains update    not now: wordmark-domains update --snooze")
+            print("install: domain-finder update    not now: domain-finder update --snooze")
     return 0
 
 
@@ -290,7 +290,7 @@ def cmd_mcp(args) -> int:
 
 
 def main(argv: list[str] | None = None) -> int:
-    ap = argparse.ArgumentParser(prog="wordmark-domains", description=__doc__,
+    ap = argparse.ArgumentParser(prog="domain-finder", description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
 
@@ -305,7 +305,7 @@ def main(argv: list[str] | None = None) -> int:
     _common(p)
     p.add_argument("--theme", required=True)
     p.add_argument("--words", required=True, help="CSV word,pos[,gloss], plain text or JSON")
-    p.add_argument("--out", help="output folder (default ~/wordmark-domains-runs)")
+    p.add_argument("--out", help="output folder (default ~/domain-finder-runs)")
     p.add_argument("--workers", type=int, default=6)
     p.add_argument("--limit", type=int, help="only process the first N words")
     p.add_argument("--top", type=int, default=20)
@@ -346,7 +346,7 @@ def main(argv: list[str] | None = None) -> int:
                    help="key: read the value from the clipboard (never printed), then clear the clipboard")
     p.set_defaults(func=cmd_setup)
 
-    p = sub.add_parser("update", help="check for a newer version of wordmark-domains and install it")
+    p = sub.add_parser("update", help="check for a newer version of domain-finder and install it")
     p.add_argument("--check", action="store_true", help="only check (fetches at most once a day)")
     p.add_argument("--force", action="store_true", help="with --check: fetch now, ignore the daily limit")
     p.add_argument("--snooze", action="store_true", help="stop offering the current new version")

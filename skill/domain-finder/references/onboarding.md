@@ -2,7 +2,7 @@
 
 Goal: in two or three minutes, learn what the user wants checked and with
 which sources, save it once and for all, then resume their request.
-Everything is saved in `~/.config/wordmark-domains/` and applies to every
+Everything is saved in `~/.config/domain-finder/` and applies to every
 session (Claude Code, Codex, the MCP server used by ChatGPT).
 
 ## How to ask
@@ -51,7 +51,7 @@ What each answer means for you:
 
 ## When to run it
 
-- `wordmark-domains setup --json` returns `"onboarded": false`: first use;
+- `domain-finder setup --json` returns `"onboarded": false`: first use;
 - or the user asks to reconfigure ("add my Dynadot key", "change my
   budget"). For a single setting, ask only the matching question, then save.
 
@@ -60,11 +60,11 @@ Do not run the onboarding on every request.
 ## 1. Read the status
 
 ```bash
-wordmark-domains setup --json        # no terminal: MCP tool setup_status
+domain-finder setup --json        # no terminal: MCP tool setup_status
 ```
 
 Command missing: the tool is not installed. Tell the user to run
-`./install.sh` at the root of the wordmark-domains repository (or install it
+`./install.sh` at the root of the domain-finder repository (or install it
 for them, see `AGENTS.md`), then come back here.
 
 ## 2. Explain in three sentences, before the first question
@@ -142,7 +142,7 @@ for them, see `AGENTS.md`), then come back here.
 One command, built from the answers, values in YAML:
 
 ```bash
-wordmark-domains setup set 'domains.priority=[com, ai]' \
+domain-finder setup set 'domains.priority=[com, ai]' \
   domains.max_price_usd.com=5000 domains.max_price_usd.ai=5000 \
   domains.budget_total_usd=null domains.aftermarket.browser_fetch=false
 ```
@@ -157,7 +157,7 @@ the user's consent and must not be asked again.
 Give the steps for that key (`references/api-keys.md` has the details and
 common errors). If the user chose **Do it all** (A0), open the page for them
 (`open <url>` on macOS, `xdg-open <url>` on Linux) and, for Dynadot, run
-`wordmark-domains setup --ip` and show the IP to allow.
+`domain-finder setup --ip` and show the IP to allow.
 
 - **GoDaddy** (5 minutes): https://developer.godaddy.com/en/personal-access-token,
   sign in, create a token (it starts with `gd_pat_`).
@@ -169,11 +169,11 @@ common errors). If the user chose **Do it all** (A0), open the page for them
 it, and neither shows the key:
 
 - the user **copies the key**, and you run
-  `wordmark-domains setup key NAME --from-clipboard`. The value goes from the
-  clipboard to `~/.config/wordmark-domains/.env`, is never printed, and the
+  `domain-finder setup key NAME --from-clipboard`. The value goes from the
+  clipboard to `~/.config/domain-finder/.env`, is never printed, and the
   clipboard is cleared. Content that cannot be the key (several lines,
   spaces, wrong prefix) is refused;
-- or the user types `wordmark-domains setup key NAME` in their own terminal
+- or the user types `domain-finder setup key NAME` in their own terminal
   (hidden input).
 
 Then ask:
@@ -182,8 +182,8 @@ Then ask:
 - Header: `Dynadot key` (or `GoDaddy key`)
 - Question: "Copy the key, then tell me how you want it saved."
 - Options:
-  - `Copied, save it (Recommended)`: run `wordmark-domains setup key NAME --from-clipboard`, then `wordmark-domains apis`. Offer this only under **Do it all** or **Ask before each step**.
-  - `I typed it in my terminal`: run `wordmark-domains apis`.
+  - `Copied, save it (Recommended)`: run `domain-finder setup key NAME --from-clipboard`, then `domain-finder apis`. Offer this only under **Do it all** or **Ask before each step**.
+  - `I typed it in my terminal`: run `domain-finder apis`.
   - `Skip for now`: carry on without it.
   - `I'm stuck`: show the common errors from `references/api-keys.md`.
 
@@ -192,7 +192,7 @@ shown. Dynadot says "invalid key" during its 10-minute propagation, or when
 the IP is not allowed; then carry on and offer to check again later.
 
 If the user pastes a key in the conversation anyway, save it without
-repeating it (`printf '%s\n' '<key>' | wordmark-domains setup key NAME`), and
+repeating it (`printf '%s\n' '<key>' | domain-finder setup key NAME`), and
 tell them to regenerate it once the work is done. Never write a key anywhere
 but that `.env`. That means no report, no CSV, no memory, and never inside a
 project folder (the tool refuses a folder inside a git repository).
@@ -200,7 +200,7 @@ project folder (the tool refuses a folder inside a git repository).
 ## 7. Finish
 
 ```bash
-wordmark-domains setup done
+domain-finder setup done
 ```
 
 Sum up in three lines: extensions and budget, active price sources, choice

@@ -3,8 +3,8 @@ and rank the candidates of one or more runs with weighted scores: appeal,
 meaning, SEO, my rating. Prices are shown and can be filtered, but they are
 never scored. No trademark is checked.
 
-    from wordmark_domains import dashboard
-    dashboard.build(["~/wordmark-domains-runs/forge-20261130-1200"], "forge.html")
+    from domain_finder import dashboard
+    dashboard.build(["~/domain-finder-runs/forge-20261130-1200"], "forge.html")
 
 Input: the results.json of each run (verdicts[].domains[tld].state / cost /
 price_kind / venue / url / note, tm_verdict, tm_markets, tm_conflicts, pos,
@@ -100,7 +100,7 @@ def collect(runs: list[str | Path], *, names_csv=None, glosses_csv=None, brief=N
 
 
 def render(payload: dict) -> str:
-    template = resources.files("wordmark_domains").joinpath(TEMPLATE).read_text(encoding="utf-8")
+    template = resources.files("domain_finder").joinpath(TEMPLATE).read_text(encoding="utf-8")
     assert MARKER in template, "template has no data marker"
     return template.replace(MARKER, json.dumps(payload, ensure_ascii=False))
 
@@ -135,7 +135,7 @@ def main_from_args(args: argparse.Namespace) -> int:
 
 
 def main(argv: list[str] | None = None) -> int:
-    ap = argparse.ArgumentParser(prog="wordmark-domains dashboard", description=__doc__,
+    ap = argparse.ArgumentParser(prog="domain-finder dashboard", description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     add_arguments(ap)
     return main_from_args(ap.parse_args(argv))

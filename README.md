@@ -1,4 +1,6 @@
-# wordmark-domains
+# DomainFinder
+
+(Formerly `wordmark-domains`. `./install.sh` cleans up the old names.)
 
 Find a brand name among common English words (nouns, verbs, adjectives) on a
 theme, and see which ones have a **.com** and a **.ai** you can actually buy,
@@ -27,7 +29,7 @@ names.
 
 | Platform | How it is used |
 |---|---|
-| Claude Code | `wordmark-domains` skill + `wordmark-domains` command |
+| Claude Code | `domain-finder` skill + `domain-finder` command |
 | Codex (CLI, IDE) | same skill (Agent Skills format) + same command |
 | ChatGPT | MCP server exposed over HTTPS ([docs/chatgpt.md](docs/chatgpt.md)) |
 
@@ -40,13 +42,13 @@ Requirements: [`uv`](https://docs.astral.sh/uv/) and Python 3.11 or later.
 ./install.sh --mcp      # also registers the MCP server in Claude Code
 ```
 
-- `uv tool install --editable .` puts `wordmark-domains` and
-  `wordmark-domains-mcp` on your PATH;
-- the two skills (`wordmark-domains`, and `wordmark-domains-update`, which
+- `uv tool install --editable .` puts `domain-finder` and
+  `domain-finder-mcp` on your PATH;
+- the two skills (`domain-finder`, and `domain-finder-update`, which
   every skill runs first) are linked into `~/.claude/skills/` (Claude Code)
   and `~/.agents/skills/` (Codex). Existing links with the same names are
   replaced;
-- with `--mcp`: `claude mcp add --scope user wordmark-domains -- wordmark-domains mcp`.
+- with `--mcp`: `claude mcp add --scope user domain-finder -- domain-finder mcp`.
 
 Right after the install, run the setup (next section). An agent that
 installs the repository does it with you in the same session
@@ -55,23 +57,23 @@ installs the repository does it with you in the same session
 Codex can also use the MCP server, in `~/.codex/config.toml`:
 
 ```toml
-[mcp_servers.wordmark-domains]
-command = "wordmark-domains"
+[mcp_servers.domain-finder]
+command = "domain-finder"
 args = ["mcp"]
 ```
 
-Uninstall: `uv tool uninstall wordmark-domains`, then remove the
-`wordmark-domains*` links from the skills folders.
+Uninstall: `uv tool uninstall domain-finder`, then remove the
+`domain-finder*` links from the skills folders.
 
 ## Onboarding and API keys
 
 On the first request, the skill runs the onboarding
-(`skill/wordmark-domains/references/onboarding.md`). It asks for:
+(`skill/domain-finder/references/onboarding.md`). It asks for:
 - the extensions to check and the budget;
 - consent to read protected sale pages;
 - optional API keys.
 
-Everything is stored **outside the repository**, in `~/.config/wordmark-domains/`:
+Everything is stored **outside the repository**, in `~/.config/domain-finder/`:
 
 | File | Content |
 |---|---|
@@ -82,16 +84,16 @@ Everything is stored **outside the repository**, in `~/.config/wordmark-domains/
 git-ignored file. The tool refuses to write a key into a folder that sits
 inside a git repository, and a test fails if a `.env` file or a key value
 appears anywhere in the project. Keys are read from the environment or from
-`~/.config/wordmark-domains/.env`.
+`~/.config/domain-finder/.env`.
 
 ```bash
-wordmark-domains setup                   # status: folder, which keys are set (never their value), preferences
-wordmark-domains setup set domains.budget_total_usd=20000 domains.aftermarket.browser_fetch=false
-wordmark-domains setup key DYNADOT_API_KEY   # hidden input, in your own terminal
-wordmark-domains setup key GODADDY_PAT --from-clipboard   # from the clipboard: never printed, clipboard cleared
-wordmark-domains setup --ip              # public IP, to allow on Dynadot
-wordmark-domains apis                    # which price sources work
-wordmark-domains setup done              # marks the onboarding as done
+domain-finder setup                   # status: folder, which keys are set (never their value), preferences
+domain-finder setup set domains.budget_total_usd=20000 domains.aftermarket.browser_fetch=false
+domain-finder setup key DYNADOT_API_KEY   # hidden input, in your own terminal
+domain-finder setup key GODADDY_PAT --from-clipboard   # from the clipboard: never printed, clipboard cleared
+domain-finder setup --ip              # public IP, to allow on Dynadot
+domain-finder apis                    # which price sources work
+domain-finder setup done              # marks the onboarding as done
 ```
 
 | Key (optional) | Adds |
@@ -99,7 +101,7 @@ wordmark-domains setup done              # marks the onboarding as done
 | `DYNADOT_API_KEY` | exact registration price, premium included, for a free domain |
 | `GODADDY_PAT` | official confirmation of a sale, "buy now" price of Afternic listings |
 
-Step-by-step: `skill/wordmark-domains/references/api-keys.md`.
+Step-by-step: `skill/domain-finder/references/api-keys.md`.
 
 ## Usage
 
@@ -110,17 +112,17 @@ search and summarizes the ranking.
 By hand:
 
 ```bash
-wordmark-domains filter --words words.csv                  # word filters, no network
-wordmark-domains search --theme "sea" --words words.csv    # domains, prices, ranking, dashboard
-wordmark-domains check ember                               # one word, JSON
-wordmark-domains dashboard --run DIR --run DIR --out page.html   # one page for several runs
-wordmark-domains config                                    # effective settings
+domain-finder filter --words words.csv                  # word filters, no network
+domain-finder search --theme "sea" --words words.csv    # domains, prices, ranking, dashboard
+domain-finder check ember                               # one word, JSON
+domain-finder dashboard --run DIR --run DIR --out page.html   # one page for several runs
+domain-finder config                                    # effective settings
 ```
 
 For agents: `--json` on `setup`, `filter` and `search` (progress goes to
 stderr, stdout only carries the JSON).
 
-`words.csv` format (template: `skill/wordmark-domains/assets/words-template.csv`):
+`words.csv` format (template: `skill/domain-finder/assets/words-template.csv`):
 
 ```csv
 word,pos,gloss
@@ -135,18 +137,18 @@ Useful `search` options: `--tlds com,ai`, `--max-price com=3000`,
 `--no-filter`, `--limit 20` for a trial run.
 
 Time: one to two seconds per word. Responses are cached for 7 days
-(`~/.cache/wordmark-domains`), so a rerun costs almost nothing.
+(`~/.cache/domain-finder`), so a rerun costs almost nothing.
 
 ## Updates
 
 Every skill starts with an update check. It fetches from GitHub at most once
 a day and never blocks a request. When a newer version exists, the agent asks
-whether to install it (`skill/wordmark-domains-update`). By hand:
+whether to install it (`skill/domain-finder-update`). By hand:
 
 ```bash
-wordmark-domains update --check     # is there a newer version?
-wordmark-domains update             # git pull --ff-only, then ./install.sh
-wordmark-domains update --snooze    # do not offer this version again
+domain-finder update --check     # is there a newer version?
+domain-finder update             # git pull --ff-only, then ./install.sh
+domain-finder update --snooze    # do not offer this version again
 ```
 
 The update refuses to run when your clone has local changes or commits: it
@@ -155,7 +157,7 @@ so the skills reload.
 
 ## What a search produces
 
-In `~/wordmark-domains-runs/<theme>-<date>/`:
+In `~/domain-finder-runs/<theme>-<date>/`:
 
 | File | Content |
 |---|---|
@@ -196,7 +198,7 @@ checked on real cases.
 - `DROP`: neither;
 - a descriptive word never goes above `WATCH`.
 
-All settings: [src/wordmark_domains/defaults.yaml](src/wordmark_domains/defaults.yaml).
+All settings: [src/domain_finder/defaults.yaml](src/domain_finder/defaults.yaml).
 
 ## Known limits
 

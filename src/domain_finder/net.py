@@ -67,7 +67,7 @@ class RateLimiter:
 
 
 class Net:
-    def __init__(self, cache_dir: str | Path | None = "~/.cache/wordmark-domains",
+    def __init__(self, cache_dir: str | Path | None = "~/.cache/domain-finder",
                  ttl_days: float = 7, timeout: float = 15) -> None:
         self.cache_dir = Path(cache_dir).expanduser() if cache_dir else None
         if self.cache_dir:

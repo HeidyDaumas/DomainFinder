@@ -1,7 +1,7 @@
-# Default settings for wordmark-domains.
+# Default settings for domain-finder.
 #
 # Precedence (last one wins): this file → onboarding preferences
-# (~/.config/wordmark-domains/config.yaml) → --config → command options.
+# (~/.config/domain-finder/config.yaml) → --config → command options.
 
 names:
   pos: [noun, verb, adjective]
@@ -53,7 +53,7 @@ ranking:
 
 cache:
   ttl_days: 7
-  dir: ~/.cache/wordmark-domains
+  dir: ~/.cache/domain-finder
 
 output:
-  dir: ~/wordmark-domains-runs
+  dir: ~/domain-finder-runs

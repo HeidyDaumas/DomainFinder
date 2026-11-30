@@ -357,7 +357,7 @@ function detail(it,s){
     if(d.url) line+=` <a href="${esc(d.url)}" target="_blank" rel="noopener">open sale page</a>`;
     if(d.note) line+=`<br><span class="k">${esc(d.note)}</span>`;
     return `<p><span class="k">.${tld}</span> ${line}</p>`; };
-  const conf = `<p class="k">Not checked by wordmark-domains.</p>`;
+  const conf = `<p class="k">Not checked by domain-finder.</p>`;
   const r=state.ratings[it.w]||{};
   return `<div class="detail">
     <div><h3>Meaning</h3><p>${esc(it.gloss)}</p>

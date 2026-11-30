@@ -1,4 +1,4 @@
-"""`wordmark-domains apis`: which price sources are active, and why a key
+"""`domain-finder apis`: which price sources are active, and why a key
 does not work. Each test costs one request at most."""
 
 from __future__ import annotations

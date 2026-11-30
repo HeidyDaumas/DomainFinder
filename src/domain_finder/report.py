@@ -23,7 +23,7 @@ def slugify(text: str) -> str:
 
 
 def output_dir(run: Run, base: str | Path | None = None) -> Path:
-    base = Path(base or run.cfg.get("output", {}).get("dir", "~/wordmark-domains-runs")).expanduser()
+    base = Path(base or run.cfg.get("output", {}).get("dir", "~/domain-finder-runs")).expanduser()
     stamp = datetime.now().strftime("%Y%m%d-%H%M")
     return base / f"{slugify(run.theme)}-{stamp}"
 
@@ -56,7 +56,7 @@ LITE_DISCLAIMER = (
 
 
 def is_lite(run: Run) -> bool:
-    """Always true in wordmark-domains: no trademark is checked."""
+    """Always true in domain-finder: no trademark is checked."""
     return True
 
 
@@ -72,7 +72,7 @@ def markdown(run: Run, out: Path) -> str:
     lite = is_lite(run)
 
     title = f'# Domains for "{run.theme}" — {run.started_at[:10]}'
-    markets_line = "- Trademarks: **not checked** (wordmark-domains does not check trademarks)"
+    markets_line = "- Trademarks: **not checked** (domain-finder does not check trademarks)"
     sources = "DNS + RDAP (domains), home pages (for-sale signals), Porkbun price list (registry prices)"
     legend = ""
     lines = [title, "", LITE_DISCLAIMER, "",

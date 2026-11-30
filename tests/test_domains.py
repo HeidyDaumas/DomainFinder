@@ -1,7 +1,7 @@
 from conftest import fixture_text, ok
 
-from wordmark_domains.domains import Domains, extract_price
-from wordmark_domains.net import Response
+from domain_finder.domains import Domains, extract_price
+from domain_finder.net import Response
 
 RDAP_COM = "https://rdap.verisign.com/com/v1/domain/"
 RDAP_AI = "https://rdap.identitydigital.services/rdap/domain/"

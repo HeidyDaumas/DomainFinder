@@ -7,9 +7,9 @@ import stat
 import pytest
 from conftest import fixture_text, ok
 
-from wordmark_domains import config
-from wordmark_domains import setup as S
-from wordmark_domains.domains import Domains
+from domain_finder import config
+from domain_finder import setup as S
+from domain_finder.domains import Domains
 
 
 def test_init_creates_private_files_and_never_overwrites(isolated_home):
@@ -69,7 +69,7 @@ def test_refused_browser_fetch_skips_sale_page_reading(net, isolated_home):
     cfg = config.load()
     net.ns["gleam.ai"] = ["ns3.afternic.com", "ns4.afternic.com"]
     net.add("http://gleam.ai", ok(fixture_text("page_afternic_stub.html"), "http://gleam.ai/"))
-    from wordmark_domains.net import Response
+    from domain_finder.net import Response
     net.add("http://gleam.ai/lander", Response(status=403, url="https://forsale.godaddy.com/forsale/gleam.ai"))
     r = Domains(net, cfg).check("gleam.ai")
     assert r.for_sale == 1 and r.price_year1 is None
@@ -79,7 +79,7 @@ def test_refused_browser_fetch_skips_sale_page_reading(net, isolated_home):
 def test_keys_are_never_written_inside_a_git_repository(tmp_path, monkeypatch):
     repo = tmp_path / "some-repo"
     (repo / ".git").mkdir(parents=True)
-    monkeypatch.setenv("WORDMARK_DOMAINS_HOME", str(repo / "config"))
+    monkeypatch.setenv("DOMAIN_FINDER_HOME", str(repo / "config"))
     with pytest.raises(ValueError, match="git repository"):
         S.init()
     with pytest.raises(ValueError, match="git repository"):
@@ -95,7 +95,7 @@ def _fake_clipboard(monkeypatch, text):
 
 
 def test_key_from_clipboard_is_saved_never_printed_and_cleared(isolated_home, monkeypatch, capsys):
-    from wordmark_domains import cli
+    from domain_finder import cli
     token = "gd_pat_" + "a1b2c3d4" * 3
     cleared = _fake_clipboard(monkeypatch, token + "\n")
     assert cli.main(["setup", "key", "GODADDY_PAT", "--from-clipboard"]) == 0
@@ -107,7 +107,7 @@ def test_key_from_clipboard_is_saved_never_printed_and_cleared(isolated_home, mo
 
 
 def test_clipboard_that_is_not_the_key_is_refused(isolated_home, monkeypatch, capsys):
-    from wordmark_domains import cli
+    from domain_finder import cli
     _fake_clipboard(monkeypatch, "some text I copied earlier")
     assert cli.main(["setup", "key", "DYNADOT_API_KEY", "--from-clipboard"]) == 2
     _fake_clipboard(monkeypatch, "abcdefgh12345678")             # no gd_pat_ prefix

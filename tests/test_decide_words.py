@@ -1,7 +1,7 @@
-from wordmark_domains import words as W
-from wordmark_domains.decide import decide, rank
-from wordmark_domains.domains import DomainResult
-from wordmark_domains.models import TmResult
+from domain_finder import words as W
+from domain_finder.decide import decide, rank
+from domain_finder.domains import DomainResult
+from domain_finder.models import TmResult
 
 
 def tm():

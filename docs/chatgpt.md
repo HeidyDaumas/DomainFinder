@@ -1,9 +1,9 @@
-# wordmark-domains in ChatGPT
+# DomainFinder in ChatGPT
 
 ChatGPT does not run commands on your computer. It calls **MCP** tools at a
 **public HTTPS address**. The idea:
 
-1. run the wordmark-domains MCP server in HTTP mode, on your machine;
+1. run the DomainFinder MCP server in HTTP mode, on your machine;
 2. expose it over HTTPS through a tunnel;
 3. register that address in ChatGPT as a custom MCP server.
 
@@ -29,7 +29,7 @@ In a second terminal, with a secret in the path and the tunnel host allowed:
 
 ```bash
 TOKEN=$(openssl rand -hex 16)
-wordmark-domains mcp --http --port 8765 --path-token "$TOKEN" \
+domain-finder mcp --http --port 8765 --path-token "$TOKEN" \
   --allowed-host <random-words>.trycloudflare.com
 echo "https://<random-words>.trycloudflare.com/$TOKEN/mcp"
 ```
@@ -47,11 +47,11 @@ location in OpenAI's documentation. Then:
 - authentication: none (the secret in the path stands in for it);
 - enable the server in the conversation.
 
-Then ask, for example: "With wordmark-domains, find names on the theme of
+Then ask, for example: "With DomainFinder, find names on the theme of
 the sea with the .com and .ai available."
 
 If your ChatGPT plan supports skills, you can also import the
-`skill/wordmark-domains` folder. Its section 7 tells the model how to use the
+`skill/domain-finder` folder. Its section 7 tells the model how to use the
 MCP tools.
 
 ## Safety
@@ -61,9 +61,9 @@ MCP tools.
 - Stop the tunnel (Ctrl-C) when you are done. A `trycloudflare.com` address
   changes on every launch.
 - The tool reads and writes nothing but its cache
-  (`~/.cache/wordmark-domains`), its reports (`~/wordmark-domains-runs`) and
-  its configuration folder (`~/.config/wordmark-domains`). API keys are set
-  on this machine (`wordmark-domains setup key NAME`), never in ChatGPT;
+  (`~/.cache/domain-finder`), its reports (`~/domain-finder-runs`) and
+  its configuration folder (`~/.config/domain-finder`). API keys are set
+  on this machine (`domain-finder setup key NAME`), never in ChatGPT;
   restart the server afterwards.
 
 For permanent access without your computer running, the server has to be

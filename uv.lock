@@ -1328,7 +1328,7 @@ wheels = [
 ]
 
 [[package]]
-name = "wordmark-domains"
+name = "domain-finder"
 version = "0.1.0"
 source = { editable = "." }
 dependencies = [

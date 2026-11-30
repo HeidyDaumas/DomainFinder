@@ -2,9 +2,9 @@ import pytest
 
 from conftest import ok
 
-from wordmark_domains import godaddy
-from wordmark_domains.domains import Domains
-from wordmark_domains.net import Response
+from domain_finder import godaddy
+from domain_finder.domains import Domains
+from domain_finder.net import Response
 
 URL = "https://api.godaddy.com/v3/domains/check-availability?domain=%s&optimizeFor=ACCURACY"
 

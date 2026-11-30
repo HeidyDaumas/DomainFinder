@@ -9,7 +9,7 @@ credentials) is reported, never raised: the check must never block the user.
 tool with `install.sh`. It refuses when the checkout has local changes or
 local commits, rather than merging or overwriting anything.
 
-State (last fetch, snoozed version) lives in ~/.config/wordmark-domains/update.json,
+State (last fetch, snoozed version) lives in ~/.config/domain-finder/update.json,
 next to the other user settings, never in the repository.
 """
 
@@ -26,11 +26,11 @@ DEFAULT_INTERVAL_HOURS = 24
 
 def repo_root() -> Path | None:
     """Root of the git checkout the tool runs from, or None (wheel install).
-    `WORDMARK_DOMAINS_REPO` points elsewhere (tests, unusual installs)."""
-    if custom := os.environ.get("WORDMARK_DOMAINS_REPO"):
+    `DOMAIN_FINDER_REPO` points elsewhere (tests, unusual installs)."""
+    if custom := os.environ.get("DOMAIN_FINDER_REPO"):
         root = Path(custom).expanduser()
     else:
-        root = Path(__file__).resolve().parents[2]      # src/wordmark_domains/update.py -> repo
+        root = Path(__file__).resolve().parents[2]      # src/domain_finder/update.py -> repo
     return root if (root / ".git").exists() else None
 
 

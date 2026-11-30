@@ -1,6 +1,6 @@
 # AGENTS.md: instructions for AI agents working in this repository
 
-## If you were asked to install wordmark-domains
+## If you were asked to install DomainFinder
 
 Installing is only half the job. Right after the install, in the same
 session, walk the user through the setup. Do not report "done" before the
@@ -11,12 +11,12 @@ Every decision below is an **interactive question**, written ready to use
 multiple-choice question tool: AskUserQuestion in Claude Code, or your
 platform's equivalent. Without one, ask the same questions in a single
 numbered message with lettered options, then wait. The rules are in
-`skill/wordmark-domains/references/onboarding.md`, section "How to ask".
+`skill/domain-finder/references/onboarding.md`, section "How to ask".
 
 ### 0. Ask for authorization first
 
 Before running anything, ask question **A0** (`Autonomy`) from
-`skill/wordmark-domains/references/onboarding.md`, section "Ask first: how
+`skill/domain-finder/references/onboarding.md`, section "Ask first: how
 much may you do yourself?". The answer applies to the whole install and
 setup, so it is not asked again during the onboarding:
 
@@ -50,7 +50,7 @@ setup, so it is not asked again during the onboarding:
 
 **I2, single choice.**
 - Header: `MCP server`
-- Question: "Also register the wordmark-domains MCP server in Claude Code? The skill only needs the command; MCP helps clients that only talk MCP."
+- Question: "Also register the DomainFinder MCP server in Claude Code? The skill only needs the command; MCP helps clients that only talk MCP."
 - Options:
   - `No, skill + command (Recommended)`: runs `./install.sh`.
   - `Yes, register MCP too`: runs `./install.sh --mcp`.
@@ -58,12 +58,12 @@ setup, so it is not asked again during the onboarding:
 Run the chosen command from the repository root. If the script warns that
 the uv bin folder is not on the PATH, run `uv tool update-shell`. For the
 rest of this session, call the command by its full path:
-`"$(uv tool dir --bin)/wordmark-domains"`.
+`"$(uv tool dir --bin)/domain-finder"`.
 
 ### 3. Verify
 
 ```bash
-wordmark-domains --help                 # must list the search command
+domain-finder --help                 # must list the search command
 uv run --extra dev pytest -q            # optional: offline, about one second
 ```
 
@@ -74,12 +74,12 @@ broken install.
 
 **I3, single choice.**
 - Header: `Setup`
-- Question: "Set up wordmark-domains now? About three minutes: extensions, budget, sale pages, optional API keys."
+- Question: "Set up DomainFinder now? About three minutes: extensions, budget, sale pages, optional API keys."
 - Options:
   - `Yes, set up now (Recommended)`: follow the onboarding below.
   - `Later, keep defaults`: skip it. The skill will run the onboarding on its first use; say so.
 
-For "Yes", read `skill/wordmark-domains/references/onboarding.md` and follow
+For "Yes", read `skill/domain-finder/references/onboarding.md` and follow
 it from step 1, with the autonomy level from A0 (do not ask A0 again). In
 order:
 - read the status;
@@ -111,8 +111,8 @@ Tell the user, briefly:
 - **API keys** never go through the conversation and are never written in
   this repository or in any git repository (the tool refuses). They are not
   repeated, not logged, and not put in a report, a CSV or a memory. They go
-  only through `wordmark-domains setup key NAME --from-clipboard` (from the
-  user's clipboard, never printed) or `wordmark-domains setup key NAME`
+  only through `domain-finder setup key NAME --from-clipboard` (from the
+  user's clipboard, never printed) or `domain-finder setup key NAME`
   typed by the user. If a user pastes a key in the chat anyway, save it
   without repeating it, and tell them to regenerate it later.
 - **Authorization**: "Do it all" (A0) covers the install and setup steps
@@ -121,18 +121,18 @@ Tell the user, briefly:
 - **Trademarks** are never checked by this tool. Say so whenever you report
   results.
 - **Updates**: every skill in this repository starts with the update check
-  (`skill/wordmark-domains-update`): `wordmark-domains update --check --json`,
+  (`skill/domain-finder-update`): `domain-finder update --check --json`,
   and a question only when a new version exists. A new skill must start the
   same way: copy the "Before anything: update check" section of
-  `skill/wordmark-domains/SKILL.md`, and add the skill to the loop in
+  `skill/domain-finder/SKILL.md`, and add the skill to the loop in
   `install.sh`.
 - Do not commit or push unless the user asks.
 
-## If you were asked to update wordmark-domains
+## If you were asked to update DomainFinder
 
-Follow `skill/wordmark-domains-update/SKILL.md`. Run
-`wordmark-domains update --check --force --json`, ask U1, then run
-`wordmark-domains update --json`. That fast-forwards the clone and reruns
+Follow `skill/domain-finder-update/SKILL.md`. Run
+`domain-finder update --check --force --json`, ask U1, then run
+`domain-finder update --json`. That fast-forwards the clone and reruns
 `install.sh`; it refuses when the clone has local changes.
 
 ## Working on the code
@@ -141,12 +141,12 @@ Follow `skill/wordmark-domains-update/SKILL.md`. Run
   responses. `tests/test_no_secrets.py` must pass: no `.env` file and no key
   value anywhere in the project.
 - Layout:
-  - `src/wordmark_domains/` holds the package (`cli.py`, `engine.py`,
+  - `src/domain_finder/` holds the package (`cli.py`, `engine.py`,
     `domains.py`, `decide.py`, `report.py`, `dashboard.py` with
     `dashboard.html`, `setup.py`, `mcp_server.py`), with defaults in
     `defaults.yaml`;
-  - `skill/wordmark-domains/` holds the main skill, and
-    `skill/wordmark-domains-update/` the update check that every skill
+  - `skill/domain-finder/` holds the main skill, and
+    `skill/domain-finder-update/` the update check that every skill
     runs first;
   - `docs/chatgpt.md` covers the MCP setup over HTTPS.
 - State and decision codes (`GO`, `GO_COND`, `REGISTRABLE`, `EN_VENTE`,

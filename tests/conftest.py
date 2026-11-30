@@ -3,8 +3,8 @@ from pathlib import Path
 
 import pytest
 
-from wordmark_domains import config
-from wordmark_domains.net import Response
+from domain_finder import config
+from domain_finder.net import Response
 
 FIXTURES = Path(__file__).parent / "fixtures"
 
@@ -71,8 +71,8 @@ def isolated_api_keys():
 @pytest.fixture(autouse=True)
 def isolated_home(tmp_path, monkeypatch):
     """Never use the real user folder (preferences, keys) in tests."""
-    home = tmp_path / "wordmark-home"
-    monkeypatch.setenv("WORDMARK_DOMAINS_HOME", str(home))
+    home = tmp_path / "domain-finder-home"
+    monkeypatch.setenv("DOMAIN_FINDER_HOME", str(home))
     return home
 
 

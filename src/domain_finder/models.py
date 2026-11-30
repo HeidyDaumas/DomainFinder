@@ -2,7 +2,7 @@
 
 The lite version checks no trademark: each word carries the verdict
 `NON_VERIFIE`. results.json keeps the format of the full version
-(wordmark-domains), so the dashboard and other tools can read it as is.
+(domain-finder), so the dashboard and other tools can read it as is.
 """
 
 from __future__ import annotations

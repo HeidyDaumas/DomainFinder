@@ -1,8 +1,8 @@
 from conftest import fixture_text, ok
 
-from wordmark_domains import aftermarket
-from wordmark_domains.domains import Domains
-from wordmark_domains.net import Response
+from domain_finder import aftermarket
+from domain_finder.domains import Domains
+from domain_finder.net import Response
 
 
 def test_parse_afternic_min_price_and_appraisal():
@@ -57,10 +57,10 @@ def test_parse_afternic_handles_nested_objects_and_escaped_strings():
 
 
 def test_floor_price_is_never_acquirable(cfg):
-    from wordmark_domains.decide import decide
-    from wordmark_domains.domains import DomainResult
-    from wordmark_domains.models import TmResult
-    from wordmark_domains.words import Word
+    from domain_finder.decide import decide
+    from domain_finder.domains import DomainResult
+    from domain_finder.models import TmResult
+    from domain_finder.words import Word
     tm = TmResult(word="x")
     cfg["domains"]["max_price_usd"]["com"] = 20000
     floor = DomainResult(domain="x.com", tld="com", available=0, method="dns", for_sale=1,
