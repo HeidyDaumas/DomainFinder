@@ -1,0 +1,59 @@
+# Réglages par défaut de wordmark-domains.
+#
+# Ordre de priorité (le dernier gagne) : ce fichier → préférences de
+# l'onboarding (~/.config/wordmark-domains/config.yaml) → --config → options.
+
+names:
+  pos: [noun, verb, adjective]
+  length: {min: 4, max: 9}
+  zipf: {min: 2.5, max: 4.5}
+  # Adjectifs élogieux : descriptifs pour n'importe quel produit.
+  laudatory: [best, better, smart, swift, prime, pure, super, ultra, great,
+              top, perfect, premium, elite, bright, clever, brilliant, genius,
+              ideal, supreme, superb, optimal, rapid, quick, fast, sharp,
+              keen, true, sure, safe, secure, easy, simple, precise, exact]
+  # Racines saturées dans la tech : pénalisées au départage, pas éliminées.
+  saturated: [atlas, apollo, nova, helix, prime, nexus, aegis, argo, chronos,
+              titan, orbit, quantum, vertex, zenith, pulse, spark, forge,
+              beacon, summit, apex]
+
+domains:
+  priority: [com, ai]
+  allow_aftermarket: true
+  max_price_usd: {com: 5000, ai: 5000}
+  # Budget total pour l'ensemble des domaines prioritaires (null = pas de
+  # limite). Si .com + .ai le dépassent, le .ai est écarté, le .com gardé.
+  budget_total_usd: null
+  # Durée minimale d'enregistrement au registre (le .ai se prend sur 2 ans).
+  min_years: {ai: 2}
+  rdap_overrides:
+    io: "https://rdap.identitydigital.services/rdap/"
+  registrar_grid: porkbun   # POST /api/json/v3/pricing/get, sans clé
+  aftermarket:
+    # Vérifiés sur cas réels le 2026-11-30.
+    ns_patterns:
+      afternic.com: godaddy-afternic
+      atom.com: atom
+      spaceship.net: spaceship     # launch1/launch2.spaceship.net (tally.ai, folio.ai, 2026-11-30)
+    # Une page d'accueil qui redirige vers ces hôtes vaut indice de vente.
+    # Vérifiés : forsale.godaddy.com, atom.com. Non vérifiés : dan.com,
+    # sedo.com, hugedomains.com.
+    sale_hosts:
+      forsale.godaddy.com: godaddy-afternic
+      atom.com: atom
+      dan.com: dan
+      sedo.com: sedo
+      hugedomains.com: hugedomains
+    page_markers: ["is for sale", "may be for sale", "buy this domain",
+                   "get this domain", "make an offer"]
+
+ranking:
+  # decision > mot courant EN > .com+.ai acquérables > prix total > départage
+  order: [decision, en_common_word, priority_domains, priority_cost, tiebreak_score]
+
+cache:
+  ttl_days: 7
+  dir: ~/.cache/wordmark-domains
+
+output:
+  dir: ~/wordmark-domains-runs

@@ -1,0 +1,446 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Naming studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT@0,9..144,300..700,0..100;1,9..144,300..700,0..100&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F5F6F2; --panel:#FFFFFF; --ink:#15192B; --muted:#5B6276; --faint:#8A90A3; --line:#DDE0E7; --line-strong:#B9BEC9;
+  --accent:#2447D6; --accent-soft:#E3E8FB; --money:#0E7C5B; --money-soft:#DDF3EA; --warn:#B07A12; --warn-soft:#FBEFD6;
+  --bad:#B3261E; --bad-soft:#F8E1DF; --free:#1F8A4C; --unknown:#8A90A3;
+  --display:"Fraunces", Georgia, "Times New Roman", serif; --ui:"IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --radius:6px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--ui);font-size:14px;line-height:1.45;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.sr{position:absolute;left:-9999px}
+
+header.top{display:flex;align-items:baseline;justify-content:space-between;gap:24px;padding:22px 32px 14px;border-bottom:1px solid var(--line)}
+header.top h1{font-family:var(--display);font-weight:400;font-size:30px;line-height:1.1;margin:0;letter-spacing:-.01em;font-variation-settings:"opsz" 72,"SOFT" 40}
+header.top p{margin:0;color:var(--muted)}
+header.top .count b{color:var(--ink);font-weight:600}
+
+.layout{display:grid;grid-template-columns:300px minmax(0,1fr);min-height:calc(100vh - 70px)}
+aside.rail{border-right:1px solid var(--line);padding:22px 24px 40px;position:sticky;top:0;height:calc(100vh - 70px);overflow:auto}
+main{padding:22px 32px 80px;min-width:0}
+
+h2{font-family:var(--ui);font-size:13px;font-weight:600;color:var(--muted);margin:22px 0 10px;letter-spacing:0}
+aside h2:first-child{margin-top:0}
+.weight{display:grid;grid-template-columns:1fr 36px;align-items:center;gap:8px 10px;margin:8px 0}
+.weight label{display:flex;justify-content:space-between;grid-column:1/-1;font-size:13px}
+.weight label span:last-child{color:var(--faint);font-variant-numeric:tabular-nums}
+.weight input[type=range]{grid-column:1/-1;width:100%;accent-color:var(--accent);margin:0}
+.hint{color:var(--faint);font-size:12px;margin:4px 0 0}
+.check{display:flex;align-items:center;gap:8px;margin:7px 0;font-size:13px}
+.check input{accent-color:var(--accent);width:15px;height:15px;margin:0}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.chip{border:1px solid var(--line-strong);background:var(--panel);border-radius:999px;padding:3px 10px;font-size:12px;color:var(--muted)}
+.chip[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+select,input[type=search]{width:100%;border:1px solid var(--line-strong);background:var(--panel);border-radius:var(--radius);padding:7px 9px;font-size:13px}
+.actions{display:grid;gap:8px;margin-top:10px}
+.btn{border:1px solid var(--line-strong);background:var(--panel);border-radius:var(--radius);padding:8px 10px;text-align:left;font-size:13px}
+.btn:hover{border-color:var(--ink)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+details.how{margin-top:18px;font-size:12.5px;color:var(--muted)}
+details.how summary{cursor:pointer;color:var(--ink);font-weight:500}
+details.how p{margin:8px 0}
+details.how b{color:var(--ink);font-weight:600}
+
+/* hero */
+.hero{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:32px;align-items:end;padding:10px 0 26px;border-bottom:1px solid var(--line);margin-bottom:18px}
+.hero .word{font-family:var(--display);font-weight:300;font-size:clamp(56px,9vw,124px);line-height:.95;letter-spacing:-.02em;margin:0;font-variation-settings:"opsz" 144,"SOFT" 60;word-break:break-word}
+.hero .lede{margin:12px 0 0;color:var(--muted);font-size:15px;max-width:60ch}
+.hero .lede em{font-style:italic;color:var(--ink)}
+.hero .facts{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:14px;font-size:13px}
+.hero .facts span b{font-weight:600}
+.scorecard{border:1px solid var(--line);background:var(--panel);border-radius:var(--radius);padding:16px 18px}
+.scorecard .big{font-family:var(--display);font-size:56px;line-height:1;font-weight:400;font-variation-settings:"opsz" 72;margin:0}
+.scorecard .big small{font-family:var(--ui);font-size:13px;color:var(--muted);margin-left:6px}
+.dims{display:grid;gap:7px;margin-top:12px}
+.dim{display:grid;grid-template-columns:86px 1fr 32px;align-items:center;gap:8px;font-size:12px;color:var(--muted)}
+.dim .bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden}
+.dim .bar i{display:block;height:100%;background:var(--accent)}
+.dim .v{text-align:right;font-variant-numeric:tabular-nums;color:var(--ink)}
+.empty{padding:40px 0;color:var(--muted)}
+
+/* list */
+.toolbar{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:0 0 8px;color:var(--muted);font-size:13px}
+.toolbar select{width:auto}
+.head,.row{display:grid;grid-template-columns:40px minmax(180px,1.6fr) 64px 120px 1.1fr 1.1fr 110px 28px;gap:12px;align-items:center}
+.head{position:sticky;top:0;background:var(--bg);padding:8px 10px;border-bottom:1px solid var(--line-strong);font-size:12px;color:var(--muted);z-index:2}
+.head button{background:none;border:0;padding:0;color:inherit;text-align:left}
+.head button[aria-sort]{color:var(--ink);font-weight:600}
+.legend{display:inline-flex;flex-wrap:wrap;gap:2px 10px;font-size:12px;margin-left:14px;color:var(--faint)}
+.legend i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:3px;vertical-align:middle}
+.row{padding:12px 10px;border-bottom:1px solid var(--line)}
+.row.blocked{opacity:.55}
+.row:hover{background:#fff}
+.rank{color:var(--faint);font-variant-numeric:tabular-nums}
+.name{min-width:0}
+.name .w{font-family:var(--display);font-size:27px;line-height:1.05;font-weight:400;font-variation-settings:"opsz" 36,"SOFT" 30;letter-spacing:-.01em;background:none;border:0;padding:0;text-align:left;color:var(--ink)}
+.name .w:hover{color:var(--accent)}
+.name .sub{color:var(--muted);font-size:12px;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.name .sub em{font-style:italic;color:var(--ink)}
+.score{font-variant-numeric:tabular-nums;font-weight:600;font-size:17px}
+.mini{display:flex;gap:3px;align-items:flex-end;height:22px}
+.mini i{display:block;width:16px;background:var(--accent);border-radius:2px 2px 0 0;opacity:.85}
+.mini i.m{background:#5B6CD9}.mini i.s{background:#8E9BE6}.mini i.b{background:var(--money)}.mini i.t{background:var(--warn)}.mini i.r{background:var(--faint)}
+.dom{font-size:13px;line-height:1.3}
+.dom .st{color:var(--muted)}
+.dom .price{font-variant-numeric:tabular-nums;font-weight:500}
+.dom .floor{color:var(--warn)}
+.dom .over{color:var(--faint);text-decoration:line-through}
+.dom .free{color:var(--money);font-weight:500}
+.tm{display:inline-flex;gap:3px}
+.tm b{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:4px;font-size:11px;font-weight:600;color:#fff}
+.tm .L{background:var(--free)}.tm .R{background:var(--warn)}.tm .B{background:var(--bad)}.tm .U{background:var(--unknown)}
+.stars{display:inline-flex;gap:1px}
+.stars button{background:none;border:0;padding:0 1px;font-size:16px;line-height:1;color:var(--line-strong)}
+.stars button.on{color:var(--warn)}
+.stars button:hover{color:var(--ink)}
+.more{background:none;border:0;color:var(--faint);font-size:16px;padding:0}
+.detail{grid-column:1/-1;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px;margin:4px 0 6px;display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:18px;font-size:13px}
+.detail h3{font-size:13px;font-weight:600;margin:0 0 6px}
+.detail p{margin:0 0 6px}
+.detail .k{color:var(--muted)}
+.detail ul{margin:0;padding-left:16px}
+.detail textarea{width:100%;min-height:64px;border:1px solid var(--line-strong);border-radius:var(--radius);padding:8px;resize:vertical}
+.kbd{font-family:var(--ui);font-size:12px;color:var(--muted)}
+.notice{background:var(--warn-soft);border:1px solid #E7CF99;border-radius:var(--radius);padding:10px 14px;margin:0 0 16px;font-size:13px}
+
+@media (max-width:1100px){
+  .head,.row{grid-template-columns:36px minmax(140px,1.4fr) 56px 1fr 1fr 100px 24px}
+  .mini{display:none}.head .h-mini{display:none}
+}
+@media (max-width:860px){
+  .layout{grid-template-columns:1fr}
+  aside.rail{position:static;height:auto;border-right:0;border-bottom:1px solid var(--line)}
+  .hero{grid-template-columns:1fr}
+  .head{display:none}
+  .row{grid-template-columns:32px 1fr 56px;grid-auto-rows:auto}
+  .row .dom,.row .tm,.row .stars,.row .more{grid-column:2/-1}
+  .detail{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:no-preference){
+  .dim .bar i{transition:width .25s ease}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div>
+    <h1 id="title">Naming studio</h1>
+    <p id="subtitle"></p>
+  </div>
+  <p class="count" id="count"></p>
+</header>
+
+<div class="layout">
+<aside class="rail" aria-label="Weights and filters">
+  <h2>Weights</h2>
+  <div id="weights"></div>
+  <p class="hint">Each candidate gets four scores from 0 to 100. The total is the weighted average. Drag a weight to 0 to ignore a dimension. Prices are shown but never scored: use the budget filter instead.</p>
+
+  <h2>Filters</h2>
+  <label class="check" hidden><input type="checkbox" id="f-hideBlocked" checked> Hide names with a blocking trademark</label>
+  <label class="check"><input type="checkbox" id="f-budget"> Only names with a .com or .ai within budget</label>
+  <label class="check"><input type="checkbox" id="f-com"> .com free or purchasable</label>
+  <label class="check"><input type="checkbox" id="f-ai"> .ai free or purchasable</label>
+  <label class="check"><input type="checkbox" id="f-starred"> Only names I rated</label>
+  <p class="hint" style="margin-top:10px" hidden>Trademark status</p>
+  <div class="chips" id="tmchips" hidden role="group" aria-label="Trademark status">
+    <button class="chip" data-tm="LIBRE" aria-pressed="true">Clear</button>
+    <button class="chip" data-tm="RISQUE" aria-pressed="true">Risk</button>
+    <button class="chip" data-tm="INCONNU" aria-pressed="true">Not checked</button>
+    <button class="chip" data-tm="BLOQUE" aria-pressed="true">Blocked</button>
+  </div>
+  <p class="hint" style="margin-top:10px">Semantic field</p>
+  <select id="f-field"><option value="">All fields</option></select>
+  <p class="hint" style="margin-top:10px">Search</p>
+  <input type="search" id="f-q" placeholder="word, meaning, marketplace…">
+
+  <h2>Export</h2>
+  <div class="actions">
+    <button class="btn primary" id="exportCsv">Download this ranking as CSV</button>
+    <button class="btn" id="copyStarred">Copy my shortlist (4 stars and up)</button>
+    <button class="btn" id="resetAll">Reset weights, filters and ratings</button>
+  </div>
+
+  <details class="how">
+    <summary>How the scores are computed</summary>
+    <p><b>Appeal</b>: length (4 to 7 letters best), syllables (2 or 3 best), how easily an English and a French speaker say it, how unambiguously it is spelled when heard, and word rarity (familiar but not banal).</p>
+    <p><b>Meaning</b>: how well the word's semantic field fits the brief (fit scores can be passed with <code>--names</code>), and whether the word only evokes the product rather than describing it.</p>
+    <p><b>SEO</b>: how easy it is to own the search results for the word (rarer is easier), whether the .com and .ai can be had, and length.</p>
+    <p><b>Prices</b> are not part of the score. The .com and .ai columns show what can be bought and at what price; a seller's floor is not a price. The "within budget" filter keeps only names with a .com or .ai under the cap.</p>
+    <p><b>Trademarks</b> are not checked by this tool. Have a counsel check the shortlist before buying a domain.</p>
+    <p><b>My rating</b>: your stars, 1 to 5. Unrated counts as neutral (50). Stars and notes stay in this browser.</p>
+  </details>
+</aside>
+
+<main>
+  <div id="notice" class="notice" hidden></div>
+  <section class="hero" id="hero" aria-live="polite"></section>
+  <div class="toolbar">
+    <span><span id="shown"></span> <span class="legend"><i style="background:var(--accent)"></i>appeal <i style="background:#5B6CD9"></i>meaning <i style="background:#8E9BE6"></i>SEO <i style="background:var(--faint)"></i>me</span></span>
+    <label>Sort by <select id="sort">
+      <option value="score">total score</option>
+      <option value="appeal">appeal</option><option value="meaning">meaning</option><option value="seo">SEO</option>
+      <option value="stars">my rating</option><option value="total_cost">total price of what can be bought</option>
+      <option value="com">.com price</option><option value="ai">.ai price</option><option value="name">name</option>
+    </select></label>
+  </div>
+  <div class="head" role="row">
+    <span>#</span><span>Name</span><span>Score</span><span class="h-mini" title="Appeal, meaning, SEO, my rating">Breakdown</span>
+    <span>.com</span><span>.ai</span><span>My rating</span><span></span>
+  </div>
+  <div id="list"></div>
+</main>
+</div>
+
+<script>
+const DATA = /*__DATA__*/null;
+const STORE_KEY = "naming-studio:v1";
+const DIMS = [
+  {key:"appeal", label:"Appeal", def:1.5},
+  {key:"meaning", label:"Meaning", def:1.5},
+  {key:"seo", label:"SEO", def:1.0},
+  {key:"stars", label:"My rating", def:1.0},
+];
+const FIELD_FIT = Object.assign({}, (DATA.fieldFit||{}));
+const FIELD_LABEL = Object.assign({}, (DATA.fieldLabels||{}));
+const DIST = {suggestive:100, arbitrary:85, unknown:70, descriptive:30, generic:0};
+const TM_SCORE = {LIBRE:100, INCONNU:60, NON_VERIFIE:60, RISQUE:45, BLOQUE:0};
+const TM_LETTER = {LIBRE:"L", RISQUE:"R", INCONNU:"?", NON_VERIFIE:"?", BLOQUE:"B"};
+const TM_CLASS = {LIBRE:"L", RISQUE:"R", INCONNU:"U", NON_VERIFIE:"U", BLOQUE:"B"};
+const TM_WORD = {LIBRE:"clear", RISQUE:"risk", INCONNU:"not checked", NON_VERIFIE:"not checked", BLOQUE:"blocked"};
+
+const clamp = (x, lo=0, hi=100) => Math.max(lo, Math.min(hi, x));
+const money = (x) => x == null ? "?" : "$" + Math.round(x).toLocaleString("en-US");
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+let state = load() || {weights:Object.fromEntries(DIMS.map(d=>[d.key,d.def])), tm:{LIBRE:true,RISQUE:true,INCONNU:true,BLOQUE:true},
+  hideBlocked:true, budgetOnly:false, comOnly:false, aiOnly:false, starredOnly:false, field:"", q:"", sort:"score", ratings:{}, open:null};
+function load(){ try { const st=JSON.parse(localStorage.getItem(STORE_KEY)); if(st&&st.weights){ for(const d of DIMS) if(st.weights[d.key]==null) st.weights[d.key]=d.def; } return st; } catch(e){ return null; } }
+function save(){ localStorage.setItem(STORE_KEY, JSON.stringify(state)); }
+
+function syllables(w){ let n=(w.match(/[aeiouy]+/g)||[]).length; if(n>1 && /e$/.test(w) && !/(le|ee|ie|ye|oe|ue)$/.test(w)) n--; return Math.max(1,n); }
+function appeal(it){
+  const w=it.w, L=w.length;
+  const len={4:92,5:100,6:100,7:94,8:84,9:72}[L] ?? (L<4?60:55);
+  const syl={1:90,2:100,3:88,4:66}[syllables(w)] ?? 45;
+  let pron=100; (w.match(/[^aeiouy]{3,}/g)||[]).forEach(m=>pron-=10*(m.length-2));
+  if(/^(pn|ps|gn|kn|mn|pt|ts|tz|x|sz)/.test(w)) pron-=15; if(/[aeiouy]{3,}/.test(w)) pron-=8; if(w.includes("th")) pron-=8; if(w.includes("w")) pron-=4;
+  let spell=100; for(const [p,pen] of [["ph",15],["gh",15],["ough",10],["ei",8],["ea",8],["wh",10],["rh",10],["kn",10],["mn",10],["wr",10],["ae",10],["oe",10],["ck",5],["qu",4],["x",5],["z",3]]) if(w.includes(p)) spell-=pen;
+  spell-=6*(w.match(/(.)\1/g)||[]).length; if(/[aeiou]y[aeiou]/.test(w)) spell-=8;
+  const z=it.zipf; const rar = z==null ? 70 : z<1.5 ? 55 : z<2 ? 75 : z<=3.5 ? 100 : z<=4.5 ? 80 : 60;
+  return clamp(0.2*len+0.15*syl+0.25*clamp(pron)+0.2*clamp(spell)+0.2*rar);
+}
+function meaning(it){ const f = FIELD_FIT[it.field] ?? 60; const d = DIST[it.dist] ?? 70; return clamp(0.6*f+0.4*d); }
+function acquirable(d, cap){ if(!d) return null; if(d.state==="REGISTRABLE") return d.cost ?? 0; if(d.state==="EN_VENTE" && d.cost!=null && d.kind!=="floor" && (cap==null || d.cost<=cap)) return d.cost; return null; }
+function floorUnder(d, cap){ return d && d.state==="EN_VENTE" && d.kind==="floor" && d.cost!=null && (cap==null || d.cost<=cap) ? d.cost : null; }
+function seo(it){
+  const z=it.zipf; const own = z==null?80 : z<=1.5?100 : z<=2?92 : z<=2.5?84 : z<=3?72 : z<=3.5?58 : z<=4?42 : z<=4.5?30 : 20;
+  const com=it.doms.com, ai=it.doms.ai, caps=DATA.caps||{};
+  const cf = !com||com.state==="NON_VERIFIE" ? 50 : com.state==="REGISTRABLE" ? 100 : acquirable(com,caps.com)!=null ? 90 : com.state==="EN_VENTE" ? 50 : 20;
+  const af = !ai||ai.state==="NON_VERIFIE" ? 50 : ai.state==="REGISTRABLE" ? 100 : acquirable(ai,caps.ai)!=null ? 90 : ai.state==="EN_VENTE" ? 50 : 20;
+  const L=it.w.length; const lf = L<=5?100 : L===6?95 : L===7?88 : L===8?78 : L===9?68 : 50;
+  return clamp(0.45*own+0.3*cf+0.1*af+0.15*lf);
+}
+function budgetInfo(it){
+  const caps=DATA.caps||{}, B=DATA.budget||20000;
+  const c=acquirable(it.doms.com,caps.com), a=acquirable(it.doms.ai,caps.ai);
+  let total=null; if(c!=null||a!=null){ total=(c??0)+(a??0); if(total>B && c!=null && a!=null) total=c; }
+  const fl = floorUnder(it.doms.com,caps.com) ?? floorUnder(it.doms.ai,caps.ai);
+  let score = total!=null ? clamp(100-100*total/B) : fl!=null ? 35 : 0;
+  return {total, floor:fl, score, comCost:c, aiCost:a};
+}
+function trademark(it){ return TM_SCORE[it.tm] ?? 60; }
+function starsScore(it){ const r=state.ratings[it.w]; return r && r.stars ? r.stars*20 : 50; }
+
+function compute(it){
+  const b=budgetInfo(it);
+  const s={appeal:appeal(it), meaning:meaning(it), seo:seo(it), trademark:trademark(it), stars:starsScore(it)};
+  let num=0, den=0; for(const d of DIMS){ const w=state.weights[d.key]??0; num+=w*s[d.key]; den+=w; }
+  return {...s, total: den? num/den : 0, b};
+}
+
+function domCell(d, cap){
+  if(!d) return '<span class="st">—</span>';
+  if(d.state==="REGISTRABLE") return `<span class="free">free</span> <span class="price">${money(d.cost)}</span><br><span class="st">registration${d.cost&&d.cost>150?", 2 years":""}</span>`;
+  if(d.state==="EN_VENTE"){
+    const venue = d.venue ? ` <span class="st">${esc(d.venue.replace("godaddy-afternic","Afternic").replace("godaddy-aftermarket","GoDaddy"))}</span>` : "";
+    if(d.cost==null) return `<span class="st">for sale, price on request</span>${venue}`;
+    const over = cap!=null && d.cost>cap;
+    if(d.kind==="floor") return `<span class="st">for sale,</span> <span class="price floor">floor ${money(d.cost)}</span>${venue}`;
+    return `<span class="st">for sale,</span> <span class="price ${over?"over":""}">${money(d.cost)}</span>${venue}`;
+  }
+  if(d.state==="PRIS") return '<span class="st">taken</span>';
+  if(d.state==="NON_VERIFIE") return '<span class="st">not checked</span>';
+  return '<span class="st">unknown</span>';
+}
+function tmCell(it){
+  const m=it.tmMarkets||{}; const ms=["FR","EU","US"];
+  return `<span class="tm" title="${esc(ms.map(k=>k+": "+(TM_WORD[m[k]]||"not checked")).join(", "))}">${ms.map(k=>`<b class="${TM_CLASS[m[k]]||"U"}">${TM_LETTER[m[k]]||"?"}</b>`).join("")}</span>`;
+}
+function starsCell(it){
+  const r=(state.ratings[it.w]||{}).stars||0;
+  return `<span class="stars" role="radiogroup" aria-label="My rating for ${esc(it.w)}">${[1,2,3,4,5].map(n=>`<button data-star="${n}" data-w="${esc(it.w)}" class="${n<=r?"on":""}" aria-label="${n} star${n>1?"s":""}" aria-pressed="${n===r}">★</button>`).join("")}</span>`;
+}
+function miniBars(s){
+  const order=[["appeal",""],["meaning","m"],["seo","s"],["stars","r"]];
+  return `<span class="mini" title="${order.map(([k])=>DIMS.find(d=>d.key===k).label+" "+Math.round(s[k])).join(", ")}">${order.map(([k,c])=>`<i class="${c}" style="height:${Math.max(2,Math.round(s[k]*0.22))}px"></i>`).join("")}</span>`;
+}
+
+function visible(){
+  const q=state.q.trim().toLowerCase();
+  const caps=DATA.caps||{};
+  const rows=[];
+  for(const it of DATA.items){
+    if(state.hideBlocked && it.tm==="BLOQUE") continue;
+    if(!state.tm[it.tm==="NON_VERIFIE"?"INCONNU":it.tm]) continue;
+    if(state.field && it.field!==state.field) continue;
+    const b=budgetInfo(it);
+    if(state.budgetOnly && b.total==null && b.floor==null) continue;
+    if(state.comOnly && acquirable(it.doms.com,caps.com)==null) continue;
+    if(state.aiOnly && acquirable(it.doms.ai,caps.ai)==null) continue;
+    if(state.starredOnly && !(state.ratings[it.w]&&state.ratings[it.w].stars)) continue;
+    if(q){ const hay=[it.w,it.gloss,it.field,it.family,it.risk,(it.doms.com||{}).venue,(it.doms.ai||{}).venue].join(" ").toLowerCase(); if(!hay.includes(q)) continue; }
+    rows.push({it, s:compute(it)});
+  }
+  const k=state.sort;
+  const price=(d)=>{ const c=d&&d.state==="REGISTRABLE"?d.cost: d&&d.state==="EN_VENTE"&&d.cost!=null?d.cost:null; return c==null?Infinity:c; };
+  rows.sort((A,B)=>{
+    if(k==="name") return A.it.w.localeCompare(B.it.w);
+    if(k==="com") return price(A.it.doms.com)-price(B.it.doms.com) || B.s.total-A.s.total;
+    if(k==="ai") return price(A.it.doms.ai)-price(B.it.doms.ai) || B.s.total-A.s.total;
+    if(k==="score") return B.s.total-A.s.total || A.it.w.localeCompare(B.it.w);
+    if(k==="total_cost"){ const ta=A.s.b.total??Infinity, tb=B.s.b.total??Infinity; return ta-tb || B.s.total-A.s.total; }
+    return (B.s[k]??0)-(A.s[k]??0) || B.s.total-A.s.total;
+  });
+  return rows;
+}
+
+function renderWeights(){
+  document.getElementById("weights").innerHTML = DIMS.map(d=>`<div class="weight"><label for="w-${d.key}"><span>${d.label}</span><span id="wv-${d.key}">${state.weights[d.key].toFixed(1)}</span></label><input type="range" id="w-${d.key}" min="0" max="3" step="0.1" value="${state.weights[d.key]}" data-key="${d.key}"></div>`).join("");
+}
+function renderHero(rows){
+  const h=document.getElementById("hero");
+  if(!rows.length){ h.innerHTML='<p class="empty">No name matches these filters. Loosen a filter or clear the search.</p>'; return; }
+  const {it,s}=rows[0]; const caps=DATA.caps||{};
+  const parts=[];
+  const c=it.doms.com, a=it.doms.ai;
+  parts.push(`<span><b>.com</b> ${c? (c.state==="REGISTRABLE"?"free, "+money(c.cost) : c.state==="EN_VENTE" ? (c.kind==="floor"?"floor "+money(c.cost)+", price on request": c.cost==null?"for sale, price on request":"for sale, "+money(c.cost)) : c.state==="PRIS"?"taken":"not checked") : "—"}</span>`);
+  parts.push(`<span><b>.ai</b> ${a? (a.state==="REGISTRABLE"?"free, "+money(a.cost) : a.state==="EN_VENTE" ? (a.kind==="floor"?"floor "+money(a.cost)+", price on request": a.cost==null?"for sale, price on request":"for sale, "+money(a.cost)) : a.state==="PRIS"?"taken":"not checked") : "—"}</span>`);
+  parts.push(`<span><b>Trademarks</b> not checked</span>`);
+  if(s.b.total!=null) parts.push(`<span><b>Buyable now</b> ${money(s.b.total)} in total</span>`);
+  h.innerHTML = `<div>
+    <p class="word">${esc(it.w)}</p>
+    <p class="lede"><em>${esc(it.pos||"")}${it.field?", "+esc(FIELD_LABEL[it.field]||it.field):""}.</em> ${esc(it.gloss)}${it.risk? " Known: "+esc(it.risk)+".":""}</p>
+    <div class="facts">${parts.join("")}</div>
+  </div>
+  <div class="scorecard"><p class="big">${Math.round(s.total)}<small>out of 100, with your weights</small></p>
+    <div class="dims">${DIMS.map(d=>`<div class="dim"><span>${d.label}</span><span class="bar"><i style="width:${Math.round(s[d.key])}%"></i></span><span class="v">${Math.round(s[d.key])}</span></div>`).join("")}</div>
+  </div>`;
+}
+function detail(it,s){
+  const caps=DATA.caps||{};
+  const dom=(tld)=>{ const d=it.doms[tld]; if(!d) return `<p><span class="k">.${tld}</span> —</p>`;
+    let line=domCell(d,caps[tld]).replace(/<br>/g," ");
+    if(d.url) line+=` <a href="${esc(d.url)}" target="_blank" rel="noopener">open sale page</a>`;
+    if(d.note) line+=`<br><span class="k">${esc(d.note)}</span>`;
+    return `<p><span class="k">.${tld}</span> ${line}</p>`; };
+  const conf = `<p class="k">Not checked by wordmark-domains.</p>`;
+  const r=state.ratings[it.w]||{};
+  return `<div class="detail">
+    <div><h3>Meaning</h3><p>${esc(it.gloss)}</p>
+      <p><span class="k">Field</span> ${esc(FIELD_LABEL[it.field]||it.field||"—")}${it.family?` <span class="k">(${esc(it.family)})</span>`:""} &nbsp; <span class="k">Part of speech</span> ${esc(it.pos||"—")} &nbsp; <span class="k">Frequency (Zipf)</span> ${it.zipf??"—"}</p>
+      <p><span class="k">Distinctiveness</span> ${esc(it.dist)}${it.distWhy?` <span class="k">(${esc(it.distWhy)})</span>`:""}</p>
+      ${it.risk?`<p><span class="k">Known elsewhere</span> ${esc(it.risk)}</p>`:""}
+      <p><span class="k">Tool decision</span> ${esc(it.decision||"—")} <span class="k">${esc(it.reason)}</span></p>
+      <h3 style="margin-top:12px">My notes</h3><textarea data-note="${esc(it.w)}" placeholder="Why this name works, or not…">${esc(r.note||"")}</textarea></div>
+    <div><h3>Domains</h3>${dom("com")}${dom("ai")}
+      <p class="k">Floors are the seller's minimum offer, not a price. Prices on sale pages are not guaranteed: confirm on the marketplace and pay through escrow.</p></div>
+    <div><h3>Trademarks</h3>${conf}
+      <p class="k">A free domain says nothing about trademarks: have a counsel check the shortlist (INPI, EUIPO, USPTO) before buying.</p></div>
+  </div>`;
+}
+function render(){
+  const rows=visible();
+  renderHero(rows);
+  const caps=DATA.caps||{};
+  document.getElementById("shown").textContent = `${rows.length} of ${DATA.items.length} names shown`;
+  const list=document.getElementById("list");
+  list.innerHTML = rows.map(({it,s},i)=>`<div class="row ${it.tm==="BLOQUE"?"blocked":""}" role="row" data-w="${esc(it.w)}">
+    <span class="rank">${i+1}</span>
+    <div class="name"><button class="w" data-open="${esc(it.w)}" aria-expanded="${state.open===it.w}">${esc(it.w)}</button><div class="sub"><em>${esc(it.pos||"")}${it.field?", "+esc(FIELD_LABEL[it.field]||it.field):""}.</em> ${esc(it.gloss)}</div></div>
+    <span class="score">${Math.round(s.total)}</span>
+    ${miniBars(s)}
+    <div class="dom">${domCell(it.doms.com,caps.com)}</div>
+    <div class="dom">${domCell(it.doms.ai,caps.ai)}</div>
+    ${starsCell(it)}
+    <button class="more" data-open="${esc(it.w)}" aria-label="Details for ${esc(it.w)}">${state.open===it.w?"▴":"▾"}</button>
+    ${state.open===it.w?detail(it,s):""}
+  </div>`).join("") || '<p class="empty">Nothing to show.</p>';
+}
+
+function init(){
+  document.getElementById("title").textContent = DATA.title;
+  document.getElementById("subtitle").textContent = `Candidates screened for domains and prices on ${DATA.generated}. Budget ${money(DATA.budget)} for the .com and .ai together.`;
+  const nTm = DATA.items.filter(i=>i.tm!=="INCONNU" && i.tm!=="NON_VERIFIE").length;
+  document.getElementById("count").innerHTML = `<b>${DATA.items.length}</b> names`;
+  const notice=document.getElementById("notice");
+  notice.hidden=false; notice.textContent=`Trademarks are not checked by this tool. A free or buyable domain says nothing about trademarks: have the shortlist checked before buying.`;
+  const fields=[...new Set(DATA.items.map(i=>i.field).filter(Boolean))].sort();
+  const sel=document.getElementById("f-field");
+  fields.forEach(f=>{ const o=document.createElement("option"); o.value=f; o.textContent=FIELD_LABEL[f]||f; sel.appendChild(o); });
+  sel.value=state.field;
+  document.getElementById("f-hideBlocked").checked=state.hideBlocked;
+  document.getElementById("f-budget").checked=state.budgetOnly;
+  document.getElementById("f-com").checked=state.comOnly;
+  document.getElementById("f-ai").checked=state.aiOnly;
+  document.getElementById("f-starred").checked=state.starredOnly;
+  document.getElementById("f-q").value=state.q;
+  document.getElementById("sort").value=state.sort;
+  document.querySelectorAll("#tmchips .chip").forEach(b=>b.setAttribute("aria-pressed", String(!!state.tm[b.dataset.tm])));
+  renderWeights(); render();
+
+  document.getElementById("weights").addEventListener("input", e=>{ const k=e.target.dataset.key; if(!k) return; state.weights[k]=parseFloat(e.target.value); document.getElementById("wv-"+k).textContent=state.weights[k].toFixed(1); save(); render(); });
+  for(const [id,key] of [["f-hideBlocked","hideBlocked"],["f-budget","budgetOnly"],["f-com","comOnly"],["f-ai","aiOnly"],["f-starred","starredOnly"]])
+    document.getElementById(id).addEventListener("change", e=>{ state[key]=e.target.checked; save(); render(); });
+  sel.addEventListener("change", e=>{ state.field=e.target.value; save(); render(); });
+  document.getElementById("f-q").addEventListener("input", e=>{ state.q=e.target.value; save(); render(); });
+  document.getElementById("sort").addEventListener("change", e=>{ state.sort=e.target.value; save(); render(); });
+  document.getElementById("tmchips").addEventListener("click", e=>{ const b=e.target.closest(".chip"); if(!b) return; state.tm[b.dataset.tm]=!state.tm[b.dataset.tm]; b.setAttribute("aria-pressed", String(state.tm[b.dataset.tm])); save(); render(); });
+  document.getElementById("list").addEventListener("click", e=>{
+    const st=e.target.closest("[data-star]"); if(st){ const w=st.dataset.w, n=+st.dataset.star; const cur=(state.ratings[w]||{}).stars||0; state.ratings[w]={...(state.ratings[w]||{}), stars: cur===n?0:n}; save(); render(); return; }
+    const op=e.target.closest("[data-open]"); if(op){ state.open = state.open===op.dataset.open ? null : op.dataset.open; save(); render(); }
+  });
+  document.getElementById("list").addEventListener("input", e=>{ const t=e.target.closest("[data-note]"); if(!t) return; const w=t.dataset.note; state.ratings[w]={...(state.ratings[w]||{}), note:t.value}; save(); });
+  document.getElementById("exportCsv").addEventListener("click", ()=>{
+    const rows=visible(); const caps=DATA.caps||{};
+    const cols=["rank","word","score","appeal","meaning","seo","my_stars","total_buyable_price","com_state","com_price","com_kind","ai_state","ai_price","ai_kind","field","gloss","note"];
+    const lines=[cols.join(",")];
+    rows.forEach(({it,s},i)=>{ const r=state.ratings[it.w]||{}; const c=it.doms.com||{}, a=it.doms.ai||{}; const m=it.tmMarkets||{};
+      const vals=[i+1,it.w,Math.round(s.total),Math.round(s.appeal),Math.round(s.meaning),Math.round(s.seo),r.stars||"",s.b.total??"",c.state||"",c.cost??"",c.kind||"",a.state||"",a.cost??"",a.kind||"",it.field,it.gloss,r.note||""];
+      lines.push(vals.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(",")); });
+    const blob=new Blob(["﻿"+lines.join("\n")],{type:"text/csv;charset=utf-8"}); const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download="naming-ranking.csv"; a.click();
+  });
+  document.getElementById("copyStarred").addEventListener("click", async ()=>{
+    const picks=Object.entries(state.ratings).filter(([,r])=>r.stars>=4).sort((x,y)=>y[1].stars-x[1].stars).map(([w,r])=>`${w} (${r.stars}★)${r.note?" — "+r.note:""}`);
+    const text=picks.length?picks.join("\n"):"No name rated 4 stars or more yet.";
+    try{ await navigator.clipboard.writeText(text); alert("Copied: "+picks.length+" names."); }catch(e){ prompt("Copy your shortlist:", text); }
+  });
+  document.getElementById("resetAll").addEventListener("click", ()=>{ if(!confirm("Reset weights, filters and all your stars and notes?")) return; localStorage.removeItem(STORE_KEY); location.reload(); });
+}
+init();
+</script>
+</body>
+</html>

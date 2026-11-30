@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+.DS_Store
+# Les clés d'API ne vivent jamais dans ce dépôt : ~/.config/wordmark-domains/.env
+.env
+.env.*

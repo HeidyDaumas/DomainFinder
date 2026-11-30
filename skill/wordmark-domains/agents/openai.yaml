@@ -1,0 +1,9 @@
+# Métadonnées lues par Codex et ChatGPT (format Agent Skills d'OpenAI).
+# Claude Code ignore ce fichier et lit seulement SKILL.md.
+interface:
+  display_name: "Wordmark Domains (lite)"
+  short_description: "Noms tirés de mots anglais courants, .com et .ai libres ou en vente, classés par prix — sans vérification de marque"
+  brand_color: "#2F6F4E"
+
+policy:
+  allow_implicit_invocation: true
