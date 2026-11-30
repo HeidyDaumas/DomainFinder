@@ -1,73 +1,70 @@
-# wordmark-domains dans ChatGPT
+# wordmark-domains in ChatGPT
 
-ChatGPT ne lance pas de commande sur ton ordinateur. Il appelle des outils
-**MCP** sur une adresse **HTTPS publique**. Le principe :
+ChatGPT does not run commands on your computer. It calls **MCP** tools at a
+**public HTTPS address**. The idea:
 
-1. lancer le serveur MCP de wordmark-domains en mode HTTP, sur ta machine ;
-2. l'exposer en HTTPS par un tunnel ;
-3. déclarer cette adresse dans ChatGPT comme serveur MCP personnalisé.
+1. run the wordmark-domains MCP server in HTTP mode, on your machine;
+2. expose it over HTTPS through a tunnel;
+3. register that address in ChatGPT as a custom MCP server.
 
-ChatGPT voit alors cinq outils : `setup_status`, `filter_words`,
-`start_domain_search`, `get_screening` et `check_word`. Il génère lui-même les
-mots du thème. Aucun outil ne vérifie les marques.
+ChatGPT then sees five tools: `setup_status`, `filter_words`,
+`start_domain_search`, `get_screening` and `check_word`. It generates the
+theme's words itself. No tool checks trademarks.
 
-## 1. Le tunnel
+## 1. The tunnel
 
-N'importe quel tunnel HTTPS convient. Exemple avec Cloudflare, sans compte :
+Any HTTPS tunnel works. Example with Cloudflare, no account needed:
 
 ```bash
 brew install cloudflared
 cloudflared tunnel --url http://127.0.0.1:8765
-# affiche une adresse du type https://<mots-au-hasard>.trycloudflare.com
+# prints an address like https://<random-words>.trycloudflare.com
 ```
 
-Laisse ce terminal ouvert.
+Keep this terminal open.
 
-## 2. Le serveur
+## 2. The server
 
-Dans un second terminal, avec un secret dans le chemin et l'hôte du tunnel
-autorisé :
+In a second terminal, with a secret in the path and the tunnel host allowed:
 
 ```bash
 TOKEN=$(openssl rand -hex 16)
 wordmark-domains mcp --http --port 8765 --path-token "$TOKEN" \
-  --allowed-host <mots-au-hasard>.trycloudflare.com
-echo "https://<mots-au-hasard>.trycloudflare.com/$TOKEN/mcp"
+  --allowed-host <random-words>.trycloudflare.com
+echo "https://<random-words>.trycloudflare.com/$TOKEN/mcp"
 ```
 
-La dernière ligne est l'adresse à donner à ChatGPT.
+The last line is the address to give ChatGPT.
 
-## 3. Dans ChatGPT
+## 3. In ChatGPT
 
-OpenAI déplace et renomme souvent cette fonction (« Developer mode »,
-« Connectors », « Apps », puis « Plugins » en 2026). Elle est aussi réservée à
-certains abonnements. Cherche dans les réglages l'option qui permet
-d'**ajouter un serveur MCP personnalisé**. Vérifie l'emplacement exact dans la
-documentation d'OpenAI. Puis :
+OpenAI often moves and renames this feature ("Developer mode", "Connectors",
+"Apps", then "Plugins" in 2026), and it is limited to some plans. Look in the
+settings for the option to **add a custom MCP server**, and check its exact
+location in OpenAI's documentation. Then:
 
-- URL : l'adresse en `/mcp` de l'étape 2 ;
-- authentification : aucune (le secret du chemin en tient lieu) ;
-- active le serveur dans la conversation.
+- URL: the `/mcp` address from step 2;
+- authentication: none (the secret in the path stands in for it);
+- enable the server in the conversation.
 
-Demande ensuite, par exemple : « Avec wordmark-domains, trouve des noms sur
-le thème de la mer avec le .com et le .ai dispo. »
+Then ask, for example: "With wordmark-domains, find names on the theme of
+the sea with the .com and .ai available."
 
-Si ton offre ChatGPT accepte les skills, tu peux aussi y importer le dossier
-`skill/wordmark-domains`. Sa section 7 explique au modèle comment se servir des
-outils MCP.
+If your ChatGPT plan supports skills, you can also import the
+`skill/wordmark-domains` folder. Its section 7 tells the model how to use the
+MCP tools.
 
-## Sécurité
+## Safety
 
-- Toute personne qui connaît l'adresse complète peut lancer des requêtes
-  depuis ta machine vers les registres et les pages de vente. Garde le secret
-  pour toi.
-- Arrête le tunnel (Ctrl-C) quand tu as fini. Une adresse `trycloudflare.com`
-  change à chaque lancement.
-- L'outil ne lit ni n'écrit rien d'autre que son cache
-  (`~/.cache/wordmark-domains`), ses rapports (`~/wordmark-domains-runs`) et son
-  dossier de configuration (`~/.config/wordmark-domains`). Les clés d'API se
-  règlent sur cette machine (`wordmark-domains setup key NOM`), jamais dans
-  ChatGPT ; redémarrer le serveur ensuite.
+- Anyone who knows the full address can send requests from your machine to
+  the registries and sale pages. Keep the secret to yourself.
+- Stop the tunnel (Ctrl-C) when you are done. A `trycloudflare.com` address
+  changes on every launch.
+- The tool reads and writes nothing but its cache
+  (`~/.cache/wordmark-domains`), its reports (`~/wordmark-domains-runs`) and
+  its configuration folder (`~/.config/wordmark-domains`). API keys are set
+  on this machine (`wordmark-domains setup key NAME`), never in ChatGPT;
+  restart the server afterwards.
 
-Pour un accès permanent sans ton ordinateur allumé, il faut héberger le
-serveur (petite VM ou conteneur) derrière HTTPS. Ce n'est pas fourni ici.
+For permanent access without your computer running, the server has to be
+hosted (small VM or container) behind HTTPS. That is not provided here.

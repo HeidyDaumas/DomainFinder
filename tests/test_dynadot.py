@@ -45,4 +45,4 @@ def test_free_domain_gets_dynadot_price_and_conflict_is_flagged(net, cfg, monkey
     assert r.available == 1 and r.price_year1 == 171.2 and r.renewal == 85.6 and r.price_source == "dynadot_api"
     net.add(url, ok({"SearchResponse": {"ResponseCode": "0", "SearchResults": [{"DomainName": "zq.ai", "Status": "success", "Available": "no"}]}}))
     r = Domains(net, cfg).check("zq.ai")
-    assert r.available is None and "Dynadot dit pris" in r.error
+    assert r.available is None and "Dynadot says taken" in r.error

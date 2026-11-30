@@ -43,9 +43,9 @@ def test_detect_sale_reads_afternic_price_through_aftermarket(net, cfg, monkeypa
 def test_detect_sale_without_curl_cffi_keeps_price_unknown(net, cfg, monkeypatch):
     net.ns["plenum.com"] = ["ns1.afternic.com"]
     net.add("http://plenum.com", Response(status=403, url="https://forsale.godaddy.com/forsale/plenum.com"))
-    monkeypatch.setattr(aftermarket, "fetch", lambda n, url, ttl=None: Response(status=None, url=url, error="curl_cffi absent"))
+    monkeypatch.setattr(aftermarket, "fetch", lambda n, url, ttl=None: Response(status=None, url=url, error="curl_cffi not installed"))
     r = Domains(net, cfg).check("plenum.com")
-    assert r.for_sale == 1 and r.price_year1 is None and "sans navigateur" in r.note
+    assert r.for_sale == 1 and r.price_year1 is None and "without a browser" in r.note
 
 
 def test_parse_afternic_handles_nested_objects_and_escaped_strings():
@@ -69,7 +69,7 @@ def test_floor_price_is_never_acquirable(cfg):
                        sale_venue="godaddy-afternic", price_year1=5000.0, price_kind="buy_now")
     ai = DomainResult(domain="x.ai", tld="ai", available=0, method="dns", for_sale=0)
     v = decide(Word(word="x", pos="noun"), tm, {"com": floor, "ai": ai}, cfg)
-    assert v.decision == "GO_COND" and "plancher" in v.reason and not v.domains["com"].acquirable
+    assert v.decision == "GO_COND" and "floor $5,000" in v.reason and not v.domains["com"].acquirable
     assert v.priority_cost is None and v.priority_domains == 4
     v2 = decide(Word(word="x", pos="noun"), tm, {"com": buy, "ai": ai}, cfg)
     assert v2.decision == "GO" and v2.priority_cost == 5000.0

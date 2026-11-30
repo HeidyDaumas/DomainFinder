@@ -1,7 +1,7 @@
 [project]
 name = "wordmark-domains"
 version = "0.1.0"
-description = "Noms de marque tirés de mots anglais courants : .com et .ai (libres, en vente, prix), classement et interface. Aucune vérification de marque."
+description = "Brand names from common English words: .com and .ai (free, for sale, price), ranking and dashboard. No trademark check."
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [

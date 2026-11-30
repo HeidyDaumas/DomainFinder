@@ -1,4 +1,4 @@
-"""Onboarding : dossier utilisateur, préférences, clés, état sans secret."""
+"""Onboarding: user folder, preferences, keys, status without secrets."""
 
 import json
 import os
@@ -28,7 +28,7 @@ def test_preferences_are_merged_after_defaults(isolated_home):
     assert cfg["domains"]["priority"] == ["com"]
     assert cfg["domains"]["budget_total_usd"] == 20000
     assert cfg["domains"]["aftermarket"]["browser_fetch"] is False
-    assert cfg["domains"]["aftermarket"]["ns_patterns"]          # le reste des défauts est gardé
+    assert cfg["domains"]["aftermarket"]["ns_patterns"]          # the other defaults are kept
     assert config.load(None, **{"domains.priority": ["ai"]})["domains"]["priority"] == ["ai"]
 
 
@@ -47,7 +47,7 @@ def test_secret_goes_to_env_file_and_status_never_shows_it(isolated_home, monkey
     st = S.status()
     assert st["api_keys"]["DYNADOT_API_KEY"]["set"] is True
     assert "s3cr3t" not in json.dumps(st)
-    assert os.environ.get("DYNADOT_API_KEY") == "s3cr3t-value"     # chargée depuis .env
+    assert os.environ.get("DYNADOT_API_KEY") == "s3cr3t-value"     # loaded from .env
 
 
 def test_explicit_environment_wins_over_user_env(isolated_home, monkeypatch):
@@ -73,15 +73,15 @@ def test_refused_browser_fetch_skips_sale_page_reading(net, isolated_home):
     net.add("http://gleam.ai/lander", Response(status=403, url="https://forsale.godaddy.com/forsale/gleam.ai"))
     r = Domains(net, cfg).check("gleam.ai")
     assert r.for_sale == 1 and r.price_year1 is None
-    assert "désactivée" in (r.note or "")
+    assert "disabled" in (r.note or "")
 
 
 def test_keys_are_never_written_inside_a_git_repository(tmp_path, monkeypatch):
     repo = tmp_path / "some-repo"
     (repo / ".git").mkdir(parents=True)
     monkeypatch.setenv("WORDMARK_DOMAINS_HOME", str(repo / "config"))
-    with pytest.raises(ValueError, match="dépôt git"):
+    with pytest.raises(ValueError, match="git repository"):
         S.init()
-    with pytest.raises(ValueError, match="dépôt git"):
+    with pytest.raises(ValueError, match="git repository"):
         S.set_secret("DYNADOT_API_KEY", "abc")
     assert not (repo / "config" / ".env").exists()

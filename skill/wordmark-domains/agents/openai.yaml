@@ -1,8 +1,8 @@
-# Métadonnées lues par Codex et ChatGPT (format Agent Skills d'OpenAI).
-# Claude Code ignore ce fichier et lit seulement SKILL.md.
+# Metadata read by Codex and ChatGPT (OpenAI Agent Skills format).
+# Claude Code ignores this file and only reads SKILL.md.
 interface:
-  display_name: "Wordmark Domains (lite)"
-  short_description: "Noms tirés de mots anglais courants, .com et .ai libres ou en vente, classés par prix — sans vérification de marque"
+  display_name: "Wordmark Domains"
+  short_description: "Names from common English words, .com and .ai free or for sale, ranked by price. No trademark check."
   brand_color: "#2F6F4E"
 
 policy:

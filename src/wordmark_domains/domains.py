@@ -1,8 +1,7 @@
-"""Domaines : disponibilité (DNS + RDAP), indice de vente, prix.
+"""Domains: availability (DNS + RDAP), sale hints, prices.
 
-Règle d'or : un statut qu'on ne connaît pas reste inconnu (None). Une erreur
-réseau n'est jamais un « libre », un « pas d'indice de vente » n'est jamais un
-« invendable ».
+Golden rule: a status we do not know stays unknown (None). A network error is
+never "free", and "no sale hint" never means "not for sale".
 """
 
 from __future__ import annotations
@@ -24,17 +23,17 @@ DAY = 86400
 class DomainResult:
     domain: str
     tld: str
-    available: int | None = None        # 1 libre | 0 pris | None inconnu
+    available: int | None = None        # 1 free | 0 taken | None unknown
     method: str = "error"               # dns | rdap | error
     nameservers: list[str] = field(default_factory=list)
     raw_status: str | None = None
-    for_sale: int | None = None         # 1 indice | 0 aucun indice | None non testé
+    for_sale: int | None = None         # 1 hint | 0 no hint | None not tested
     sale_venue: str | None = None
     sale_url: str | None = None
-    price_year1: float | None = None    # USD ; registre (durée min. comprise) ou prix de vente
+    price_year1: float | None = None    # USD; registry price (minimum term included) or sale price
     renewal: float | None = None
     price_source: str | None = None     # grid | listing_page | afternic_lander
-    price_kind: str | None = None       # registry | buy_now | listing | floor (offre minimale : pas un prix d'achat)
+    price_kind: str | None = None       # registry | buy_now | listing | floor (minimum offer: not a purchase price)
     note: str | None = None
     error: str | None = None
 
@@ -66,7 +65,7 @@ class Domains:
     def _rdap(self, domain: str, tld: str) -> tuple[int | None, str | None, str | None]:
         base = self.rdap_base(tld)
         if not base:
-            return None, None, f"pas de serveur RDAP connu pour .{tld}"
+            return None, None, f"no known RDAP server for .{tld}"
         resp = self.net.request(base.rstrip("/") + f"/domain/{domain}",
                                 headers={"Accept": "application/rdap+json"})
         if resp.status == 404:
@@ -79,7 +78,7 @@ class Domains:
             return 0, status, None
         return None, None, resp.error or f"RDAP HTTP {resp.status}"
 
-    # ------------------------------------------------------------ prix
+    # ---------------------------------------------------------- prices
     def grid(self) -> dict:
         if self._grid is None:
             resp = self.net.request(PORKBUN_PRICING, method="POST", json_body={},
@@ -103,7 +102,7 @@ class Domains:
         years = int((self.cfg.get("min_years") or {}).get(tld, 1))
         return round(reg * years, 2), ren
 
-    # ------------------------------------------------------- marché secondaire
+    # ------------------------------------------------------- aftermarket
     def detect_sale(self, r: DomainResult) -> None:
         am = self.cfg.get("aftermarket") or {}
         for suffix, venue in (am.get("ns_patterns") or {}).items():
@@ -112,12 +111,12 @@ class Domains:
                 break
 
         page = self.net.request(f"http://{r.domain}", cache_statuses=(200, 403, 404))
-        # Afternic/GoDaddy : la page d'accueil n'est qu'une redirection JS vers /lander
+        # Afternic/GoDaddy: the home page is only a JS redirect to /lander
         if page.status == 200 and re.search(r"location\.href\s*=\s*[\"']/lander", page.text):
             page = self.net.request(f"http://{r.domain}/lander", cache_statuses=(200, 403, 404))
         if page.status is None:
             if r.for_sale is None:
-                r.note = f"page d'accueil injoignable ({page.error})"
+                r.note = f"home page unreachable ({page.error})"
             return
 
         host = (urlsplit(page.url).hostname or "").lower()
@@ -129,7 +128,7 @@ class Domains:
         text = page.text.lower()
         if page.status == 200 and any(m in text for m in am.get("page_markers") or []):
             if r.for_sale != 1:
-                r.note = "indice de vente textuel seulement : à confirmer sur la page"
+                r.note = "text sale hint only: confirm on the page"
             r.for_sale = 1
             r.sale_url = r.sale_url or page.url
 
@@ -144,20 +143,20 @@ class Domains:
                 r.price_year1, r.price_source, r.price_kind = price, source, kind
                 r.renewal = self.registry_price(r.tld)[1]
             elif r.note is None:
-                r.note = "en vente, prix non affiché ou illisible sans navigateur"
+                r.note = "for sale, price not shown or unreadable without a browser"
 
         elif r.for_sale is None:
             r.for_sale = 0
 
     def aftermarket_price(self, r: DomainResult, page_url: str) -> tuple[float | None, str | None, str | None]:
-        """Page de vente relue avec une empreinte de navigateur (aftermarket.py) :
-        lander Afternic (JSON embarqué) ou JSON-LD (Atom, Spaceship).
-        Renvoie (prix, source, nature). Nature `floor` = offre minimale du vendeur
-        (lander « demande de prix ») : un plancher, jamais un prix d'achat."""
+        """Re-read the sale page with a browser fingerprint (aftermarket.py):
+        Afternic lander (embedded JSON) or JSON-LD (Atom, Spaceship).
+        Returns (price, source, kind). Kind `floor` = the seller's minimum offer
+        (price-request lander): a floor, never a purchase price."""
         if (self.cfg.get("aftermarket") or {}).get("browser_fetch", True) is False:
-            # refus enregistré à l'onboarding : pas de lecture avec empreinte de navigateur
+            # declined at onboarding: no fetch with a browser fingerprint
             if r.note is None:
-                r.note = "prix non relu : lecture des pages de vente désactivée (wordmark-domains setup)"
+                r.note = "price not read: sale page fetching is disabled (wordmark-domains setup)"
             return None, None, None
         url = aftermarket.sale_page_url(r.domain, r.sale_venue, r.sale_url or page_url)
         if not url:
@@ -165,7 +164,7 @@ class Domains:
         resp = aftermarket.fetch(self.net, url)
         if resp.status != 200:
             if resp.status is not None and r.note is None:
-                r.note = f"page de vente non relue (HTTP {resp.status})"
+                r.note = f"sale page not read (HTTP {resp.status})"
             return None, None, None
         if (q := aftermarket.parse_afternic(resp.text)) is not None:
             r.sale_url, r.note = resp.url, q.note
@@ -180,7 +179,7 @@ class Domains:
             return price, "listing_page", kind
         return None, None, None
 
-    # ------------------------------------------------------------- entrée
+    # --------------------------------------------------------- entry point
     def check(self, domain: str, *, sale: bool = True) -> DomainResult:
         tld = domain.rsplit(".", 1)[-1].lower()
         r = DomainResult(domain=domain, tld=tld)
@@ -192,13 +191,13 @@ class Domains:
             r.available, r.raw_status, r.error = available, status, error
             r.method = "rdap" if available is not None else "error"
             if ns is None and available is None:
-                r.error = (r.error or "") + " ; DNS sans réponse"
+                r.error = (r.error or "") + "; no DNS answer"
 
         if r.available == 1:
             r.price_year1, r.renewal = self.registry_price(tld)
             r.price_source = "grid" if r.price_year1 is not None else None
             r.price_kind = "registry" if r.price_year1 is not None else None
-            r.note = "prix registre standard ; un tarif premium reste possible (non vérifié)"
+            r.note = "standard registry price; a premium price is still possible (not checked)"
         elif r.available == 0 and sale and tld in set(self.cfg.get("priority") or []):
             self.detect_sale(r)
         if tld in set(self.cfg.get("priority") or []):
@@ -207,10 +206,10 @@ class Domains:
         return r
 
     def dynadot_enrich(self, r: DomainResult) -> None:
-        """Dynadot (clé DYNADOT_API_KEY) : sur un domaine libre, prix exact
-        d'enregistrement et de renouvellement, premium compris — plus précis
-        que la grille Porkbun. Sur un domaine pris, Dynadot ne dit que « no »
-        (aucun prix de marché secondaire : vérifié le 2026-11-30)."""
+        """Dynadot (DYNADOT_API_KEY): on a free domain, the exact registration
+        and renewal price, premium included. More precise than the Porkbun
+        grid. On a taken domain, Dynadot only says "no" (no aftermarket price;
+        checked on 2026-11-30)."""
         if r.available != 1:
             return
         d = dynadot.search(self.net, r.domain)
@@ -218,7 +217,7 @@ class Domains:
             return
         if d.available is False:
             r.available, r.method = None, "error"
-            r.error = "RDAP dit libre, Dynadot dit pris : statut incertain, à confirmer chez un registrar"
+            r.error = "RDAP says free, Dynadot says taken: status uncertain, confirm with a registrar"
             r.price_year1 = r.renewal = r.price_source = r.price_kind = None
             r.note = None
             return
@@ -227,48 +226,48 @@ class Domains:
             r.price_year1 = round(d.price * years, 2)
             r.renewal = d.renewal if d.renewal is not None else r.renewal
             r.price_source, r.price_kind = "dynadot_api", "registry"
-            r.note = ("prix Dynadot, premium du registre" if d.premium else "prix Dynadot (registre standard)") \
-                + (f" ; {years} ans minimum" if years > 1 else "")
+            r.note = ("Dynadot price, registry premium" if d.premium else "Dynadot price (standard registry)") \
+                + (f"; {years}-year minimum, price covers {years} years" if years > 1 else "")
 
     def godaddy_enrich(self, r: DomainResult) -> None:
-        """Prix officiel GoDaddy quand un jeton GODADDY_PAT est présent : premium
-        registre sur un domaine libre, prix « acheter maintenant » (inventaire
-        PREMIUM) sur un domaine du marché secondaire GoDaddy/Afternic. Un prix
-        officiel remplace un plancher ou un prix lu sur une page."""
+        """Official GoDaddy price when a GODADDY_PAT token is set: registry
+        premium on a free domain, "buy now" price (PREMIUM inventory) on a
+        domain listed on the GoDaddy/Afternic aftermarket. An official price
+        replaces a floor or a price read from a page."""
         a = godaddy.check(self.net, r.domain)
         if a is None:
             return
         if a.error:
-            r.note = (f"{r.note} ; " if r.note else "") + f"GoDaddy : {a.error}"
+            r.note = (f"{r.note}; " if r.note else "") + f"GoDaddy: {a.error}"
             return
         if a.price_year1 is None:
-            # Constaté le 2026-11-30 : pour un domaine du marché secondaire GoDaddy/Afternic
-            # l'API répond available=false, inventory=PREMIUM et aucun prix. C'est au
-            # moins une confirmation officielle de la mise en vente.
+            # Seen on 2026-11-30: for a domain on the GoDaddy/Afternic aftermarket the
+            # API answers available=false, inventory=PREMIUM and no price. That is at
+            # least an official confirmation that the domain is for sale.
             if a.inventory == "PREMIUM" and r.available == 0:
                 r.for_sale = 1
                 r.sale_venue = r.sale_venue or "godaddy-afternic"
-                tag = "GoDaddy : inventaire PREMIUM (vente confirmée, prix non exposé par l'API)"
-                r.note = f"{r.note} ; {tag}" if r.note else tag
+                tag = "GoDaddy: PREMIUM inventory (sale confirmed, price not exposed by the API)"
+                r.note = f"{r.note}; {tag}" if r.note else tag
             return
         if a.inventory == "PREMIUM":
             if r.available == 0:
                 r.for_sale = 1
                 r.sale_venue = r.sale_venue or "godaddy-afternic"
             if a.fees <= 0:
-                # PREMIUM sans frais d'achat : pas un prix de revente, on garde ce que la page a dit
-                tag = "GoDaddy : inventaire PREMIUM sans prix d'achat exposé"
-                r.note = f"{r.note} ; {tag}" if r.note else tag
+                # PREMIUM with no purchase fee: not a resale price, keep what the page said
+                tag = "GoDaddy: PREMIUM inventory, no purchase price exposed"
+                r.note = f"{r.note}; {tag}" if r.note else tag
                 return
             r.price_year1, r.price_source, r.price_kind = a.price_year1, "godaddy_api", "buy_now"
             r.renewal = a.renewal if a.renewal is not None else r.renewal
-            r.note = (f"prix officiel GoDaddy : achat immédiat {a.fees:,.0f} $ + enregistrement "
-                      f"{a.price_year1 - a.fees:,.2f} $").replace(",", " ")
+            r.note = (f"official GoDaddy price: buy now ${a.fees:,.0f} + registration "
+                      f"${a.price_year1 - a.fees:,.2f}")
         elif r.available == 1 and a.available:
             r.price_year1, r.price_source, r.price_kind = a.price_year1, "godaddy_api", "registry"
             r.renewal = a.renewal if a.renewal is not None else r.renewal
-            r.note = ("prix officiel GoDaddy, premium du registre" if a.inventory == "REGISTRY_PREMIUM"
-                      else "prix officiel GoDaddy (registre)")
+            r.note = ("official GoDaddy price, registry premium" if a.inventory == "REGISTRY_PREMIUM"
+                      else "official GoDaddy price (registry)")
 
 
 _JSONLD_PRICE = re.compile(r'"price"\s*:\s*"?(\d+(?:\.\d+)?)"?\s*,\s*"priceCurrency"\s*:\s*"(\w+)"', re.I)
@@ -277,8 +276,8 @@ _BUY_NOW = re.compile(r"buy\s+(?:it\s+)?now[^$<]{0,40}\$\s?(\d{1,3}(?:,\d{3})+|\
 
 
 def extract_price(html: str) -> float | None:
-    """Prix de vente en USD lu dans la page : données structurées schema.org
-    d'abord, mention « Buy now … $X » ensuite. None si rien de fiable."""
+    """Sale price in USD read from the page: schema.org structured data first,
+    then a "Buy now … $X" mention. None if nothing reliable."""
     for m in _JSONLD_PRICE.finditer(html):
         if m.group(2).upper() == "USD":
             return float(m.group(1))

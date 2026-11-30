@@ -1,12 +1,12 @@
-"""Serveur MCP de wordmark-domains.
+"""wordmark-domains MCP server.
 
-- stdio (défaut) : Claude Code, Codex CLI, tout client MCP local.
-- Streamable HTTP (`--http`) : ChatGPT, qui exige une URL HTTPS publique —
-  exposer le port local par un tunnel (voir docs/chatgpt.md).
+- stdio (default): Claude Code, Codex CLI, any local MCP client.
+- Streamable HTTP (`--http`): ChatGPT, which needs a public HTTPS URL.
+  Expose the local port through a tunnel (see docs/chatgpt.md).
 
-Un passage prend une à quelques minutes : il tourne en tâche de fond.
-`start_domain_search` rend un identifiant, `get_screening` rend l'avancement
-puis les résultats.
+A run takes one to a few minutes, so it runs in the background.
+`start_domain_search` returns an id; `get_screening` returns the progress,
+then the results.
 """
 
 from __future__ import annotations
@@ -26,13 +26,14 @@ from . import engine, report
 from . import words as W
 
 INSTRUCTIONS = """\
-Propose des noms de marque tirés de mots anglais courants (noms, verbes,
-adjectifs) et vérifie leurs domaines .com et .ai : libre au registre, en vente
-sur le marché secondaire, prix. AUCUNE marque n'est vérifiée.
-Déroulé : 0) setup_status à la première utilisation, 1) générer ~120 mots sur
-le thème, 2) filter_words et remplacer les mots rejetés, 3) start_domain_search,
-4) get_screening toutes les 30 s jusqu'à status=done. Dire clairement que les
-marques n'ont pas été vérifiées et qu'un conseil doit valider avant achat."""
+Suggests brand names taken from common English words (nouns, verbs,
+adjectives) and checks their .com and .ai domains: free at the registry, for
+sale on the aftermarket, price. NO trademark is checked.
+Steps: 0) setup_status on first use, 1) generate ~120 words on the theme,
+2) filter_words and replace the rejected words, 3) start_domain_search,
+4) get_screening every 30 s until status=done. Say clearly that trademarks
+were not checked and that a trademark attorney must clear the names before
+anything is bought."""
 
 server = MCPServer(name="wordmark-domains", instructions=INSTRUCTIONS, version="0.1.0")
 READ_ONLY = ToolAnnotations(readOnlyHint=True, openWorldHint=True)
@@ -42,11 +43,11 @@ _lock = threading.Lock()
 
 
 class WordIn(BaseModel):
-    word: str = Field(description="un seul mot anglais, en minuscules")
-    pos: str = Field("", description="noun, verb, adjective, ou plusieurs séparés par des virgules")
-    gloss: str = Field("", description="sens du mot en quelques mots")
+    word: str = Field(description="a single English word, lowercase")
+    pos: str = Field("", description="noun, verb, adjective, or several separated by commas")
+    gloss: str = Field("", description="meaning of the word, in a few words")
     distinctiveness: str = Field("unknown", description="generic | descriptive | suggestive | arbitrary | unknown")
-    distinctiveness_reason: str = Field("", description="justification courte si distinctiveness est renseignée")
+    distinctiveness_reason: str = Field("", description="short justification when distinctiveness is set")
 
 
 def _cfg(field: str | None, field_keywords: list[str] | None, tlds: list[str] | None,
@@ -76,10 +77,10 @@ def _rows(run: engine.Run, top: int) -> list[dict]:
 @server.tool(annotations=READ_ONLY)
 def filter_words(words: list[WordIn], field: str | None = None,
                  field_keywords: list[str] | None = None) -> dict:
-    """Filtres locaux, sans réseau : mot simple a-z, longueur, nature
-    grammaticale, fréquence d'usage (Zipf), adjectifs élogieux, descriptivité
-    par rapport au produit. À lancer avant start_domain_search pour remplacer les
-    mots rejetés."""
+    """Local filters, no network: single a-z word, length, part of speech,
+    frequency of use (Zipf), laudatory adjectives, descriptiveness against the
+    product. Run it before start_domain_search so you can replace the rejected
+    words."""
     cfg = _cfg(field, field_keywords, None, None)
     ws = W.apply_filters(W.parse([w.model_dump() for w in words]), cfg)
     return {"kept": [w.to_dict() for w in ws if not w.rejected],
@@ -92,11 +93,11 @@ def filter_words(words: list[WordIn], field: str | None = None,
 def start_domain_search(theme: str, words: list[WordIn], tlds: list[str] | None = None,
                         max_price_usd: dict[str, float] | None = None,
                         budget_total_usd: float | None = None, field: str | None = None) -> dict:
-    """En tâche de fond : pour chaque mot, domaines prioritaires (défaut .com
-    et .ai : libre au registre, en vente sur le marché secondaire, prix),
-    décision et classement par prix. AUCUNE vérification de marque. Appeler
-    filter_words avant pour remplacer les mots rejetés. Rend un job_id à
-    suivre avec get_screening."""
+    """Runs in the background: for each word, the priority domains (default
+    .com and .ai: free at the registry, for sale on the aftermarket, price),
+    a decision, and a ranking by price. NO trademark check. Call filter_words
+    first to replace the rejected words. Returns a job_id to follow with
+    get_screening."""
     cfg = _cfg(field, None, tlds, max_price_usd, budget_total_usd)
     return _start_job(theme, words, cfg, seconds_per_word=1.0)
 
@@ -121,7 +122,7 @@ def _start_job(theme: str, words: list[WordIn], cfg: dict, *, seconds_per_word: 
             job["dashboard"] = str(page) if page else None
             job["run"] = run
             job["status"] = "done"
-        except Exception as e:  # noqa: BLE001 — rapporté au client tel quel
+        except Exception as e:  # noqa: BLE001 — reported to the client as is
             job["status"], job["error"] = "error", f"{e}\n{traceback.format_exc(limit=3)}"
 
     threading.Thread(target=work, daemon=True).start()
@@ -133,8 +134,8 @@ def _start_job(theme: str, words: list[WordIn], cfg: dict, *, seconds_per_word: 
 
 @server.tool(annotations=READ_ONLY)
 def get_screening(job_id: str, top: int = 40, include_report: bool = True) -> dict:
-    """Avancement d'un passage lancé par start_domain_search ; une fois terminé,
-    le classement (top N lignes) et le rapport complet en Markdown."""
+    """Progress of a run started by start_domain_search; once it is done, the
+    ranking (top N rows) and the full Markdown report."""
     job = _jobs.get(job_id)
     if not job:
         return {"status": "unknown_job", "job_id": job_id}
@@ -155,20 +156,19 @@ def get_screening(job_id: str, top: int = 40, include_report: bool = True) -> di
 
 @server.tool(annotations=READ_ONLY)
 def setup_status() -> dict:
-    """État de l'onboarding sur la machine qui fait tourner ce serveur : dossier
-    de configuration, clés d'API présentes ou non (jamais leur valeur),
-    consentement à la lecture des pages de vente, préférences (extensions,
-    plafonds, budget, marchés). À appeler avant le premier passage. Les clés se
-    règlent sur cette machine (`wordmark-domains setup key NOM`), puis
-    redémarrer le serveur."""
+    """Onboarding status on the machine that runs this server: config folder,
+    which API keys are set (never their value), consent to reading sale pages,
+    preferences (TLDs, price caps, budget, markets). Call it before the first
+    run. Keys are set on this machine (`wordmark-domains setup key NAME`),
+    then the server must be restarted."""
     from . import setup as S
     return S.status()
 
 
 @server.tool(annotations=READ_ONLY)
 def check_word(word: str, pos: str = "", tlds: list[str] | None = None) -> dict:
-    """Vérification immédiate d'un seul mot (5 à 15 s) : état et prix des
-    domaines prioritaires, décision. Aucune marque vérifiée."""
+    """Immediate check of a single word (5 to 15 s): state and price of the
+    priority domains, decision. No trademark is checked."""
     cfg = _cfg(None, None, tlds, None)
     w = W.apply_filters(W.parse([{"word": word, "pos": pos}]), cfg)[0]
     w.rejected = None
@@ -195,7 +195,7 @@ def serve(http: bool = False, host: str = "127.0.0.1", port: int = 8765,
                 allowed_origins=["https://chatgpt.com", "https://chat.openai.com",
                                  *[f"https://{a}" for a in allowed_hosts]])
     path = f"/{path_token.strip('/')}/mcp" if path_token else "/mcp"
-    print(f"wordmark-domains MCP : http://{host}:{port}{path}", flush=True)
+    print(f"wordmark-domains MCP: http://{host}:{port}{path}", flush=True)
     server.run("streamable-http", host=host, port=port, streamable_http_path=path,
                transport_security=security)
 

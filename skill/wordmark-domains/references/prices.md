@@ -1,59 +1,57 @@
-# D'où viennent les prix, et comment les lire
+# Where prices come from, and how to read them
 
-## Les trois cas d'un domaine
+## The three cases for a domain
 
-| État | Comment on le sait | Prix |
+| State | How we know | Price |
 |---|---|---|
-| **libre** (`REGISTRABLE`) | DNS sans serveurs de noms, puis RDAP 404 ; confirmé par Dynadot / GoDaddy si une clé est là | grille Porkbun ou prix registrar exact (Dynadot, GoDaddy). Le .ai se prend pour deux ans minimum : le coût affiché couvre les deux ans |
-| **en vente** (`EN_VENTE`) | serveurs de noms d'une place de marché (Afternic, Atom, Spaceship), redirection vers une page de vente, texte « is for sale »…, ou `inventory: PREMIUM` chez GoDaddy | lu sur la page de vente (voir ci-dessous) ; `?` si la page ne le montre pas |
-| **pris** (`PRIS`) | serveurs de noms d'un site réel, aucun indice de vente | aucun ; « pas d'indice » ne veut pas dire « invendable » |
+| **free** (`REGISTRABLE`) | DNS with no name servers, then RDAP 404; confirmed by Dynadot / GoDaddy when a key is set | Porkbun price list or exact registrar price (Dynadot, GoDaddy). .ai is registered for two years minimum: the cost shown covers both years |
+| **for sale** (`EN_VENTE`) | marketplace name servers (Afternic, Atom, Spaceship), a redirect to a sale page, text such as "is for sale", or `inventory: PREMIUM` at GoDaddy | read on the sale page (see below); `?` when the page does not show it |
+| **taken** (`PRIS`) | name servers of a real site, no sale hint | none; "no hint" does not mean "not for sale" |
 
-## Prix de revente : nature du chiffre (`price_kind`)
+## Resale prices: what the number means (`price_kind`)
 
-| `price_kind` | Source | Sens | Compte comme acquérable ? |
+| `price_kind` | Source | Meaning | Counts as buyable? |
 |---|---|---|---|
-| `buy_now` | API GoDaddy (frais `ONE_TIME_PREMIUM_DOMAIN_PURCHASE`, source officielle, prioritaire), lander Afternic avec `buyNowEnabled`, Atom, Spaceship avec prix, asdf.ai « Buy now » | prix d'achat immédiat | oui, sous le plafond |
-| `listing` | JSON-LD ou balise `og:price` d'une page de vente | prix affiché | oui, sous le plafond |
-| `floor` | lander Afternic « demande de prix » (`minPrice`), Spaceship « make an offer » (`minOfferPrice`) | **offre minimale** du vendeur : le prix réel sera au-dessus, il faut le demander | **non** → `GO_COND` « plancher X $ sous le plafond : à négocier » |
-| `registry` | Porkbun, Dynadot, GoDaddy | prix d'enregistrement | oui |
+| `buy_now` | GoDaddy API (`ONE_TIME_PREMIUM_DOMAIN_PURCHASE` fee, official source, takes priority), Afternic lander with `buyNowEnabled`, Atom, Spaceship with a price, asdf.ai "Buy now" | immediate purchase price | yes, under the cap |
+| `listing` | JSON-LD or `og:price` tag on a sale page | listed price | yes, under the cap |
+| `floor` | Afternic "price request" lander (`minPrice`), Spaceship "make an offer" (`minOfferPrice`) | the seller's **minimum offer**: the real price will be higher and has to be requested | **no** → `GO_COND` (floor under the cap: price on request) |
+| `registry` | Porkbun, Dynadot, GoDaddy | registration price | yes |
 
-Un plancher au-dessus du plafond ferme la porte tout de suite ; un plancher
-sous le plafond veut dire « demander le prix » (lander Afternic : « Get a
-price in 24 hours »), c'est une étape humaine.
+A floor above the cap closes the door right away; a floor under the cap
+means "ask for the price" (Afternic lander: "Get a price in 24 hours"), which
+is a human step.
 
-## Comment les pages sont lues
+## How pages are read
 
-Afternic/GoDaddy (`forsale.godaddy.com`) et Atom refusent les clients HTTP
-ordinaires et Chrome headless (403, Akamai). L'outil les relit avec une
-empreinte TLS de navigateur (`curl_cffi`, `Net.request_browser`) : une
-requête par domaine, limiteur par hôte (Atom : 3 s, sinon 429), même cache
-que le reste. **C'est un contournement de protection anti-robot : à valider
-avec l'utilisateur au regard des conditions d'utilisation de ces sites.** La
-voie officielle : l'API GoDaddy donne le prix d'achat immédiat des listings
-Afternic achetables chez GoDaddy (la majorité des « Buy now » Afternic) ;
-pour le reste (demande de prix, Atom, Spaceship) elle confirme au mieux la
-vente, et Dynadot ne confirme que libre / pris.
+Afternic/GoDaddy (`forsale.godaddy.com`) and Atom refuse ordinary HTTP
+clients and headless Chrome (403, Akamai). The tool reads them with a
+browser TLS fingerprint (`curl_cffi`, `Net.request_browser`): one request per
+domain, a per-host rate limit (Atom: 3 s, otherwise 429), same cache as the
+rest. **This works around anti-bot protection: it depends on the user's
+consent, given at onboarding, with regard to those sites' terms of use.** The
+official route: the GoDaddy API gives the immediate purchase price of
+Afternic listings that can be bought at GoDaddy (most Afternic "Buy now"
+listings); for the rest (price request, Atom, Spaceship) it confirms the sale
+at best, and Dynadot only confirms free / taken.
 
-Places de marché sans prix lisible (« inquire », « request price ») :
-NameBrokers, DNX, MediaOptions, 4.cn… Le prix reste `?` → `GO_COND`.
+Marketplaces with no readable price ("inquire", "request price"):
+NameBrokers, DNX, MediaOptions, 4.cn… The price stays `?` → `GO_COND`.
 
-## Le budget dans le classement
+## The budget in the ranking
 
-`domains.max_price_usd` plafonne chaque extension ; `domains.budget_total_usd`
-plafonne .com + .ai ensemble (si la somme dépasse, le .ai est écarté et le
-.com gardé). Le classement met devant les mots dont le .com **et** le .ai
-sont acquérables, puis trie par coût total croissant. Un prix inconnu passe
-en dernier.
+`domains.max_price_usd` caps each extension; `domains.budget_total_usd` caps
+.com + .ai together (when the sum goes over, the .ai is dropped and the .com
+kept). The ranking puts first the words whose .com **and** .ai can both be
+bought, then sorts by total cost. An unknown price goes last.
 
-## Mode « prix d'abord »
+## "Price first" mode
 
-Quand le budget est la contrainte dure (ex. 20 000 $ pour .com + .ai), les
-mots courants sont presque tous hors budget : les .com observés vont de
-100 000 $ à plusieurs millions, les .ai de 20 000 $ à 1 M$. Il faut alors :
+When the budget is the hard constraint (e.g. $20,000 for .com + .ai), common
+words are almost all out of budget: the .com prices we observed range from
+$100,000 to several million, the .ai from $20,000 to $1M. Then:
 
-1. élargir le lot vers des mots **plus rares** (Zipf 1,5 à 3,0), des formes
-   latines ou grecques, des composés courts — `--no-zipf` pour désactiver le
-   filtre de fréquence ;
-2. lancer la recherche avec le budget (`--budget-total`, `--max-price`) ;
-3. ne garder pour la vérification de marques (par un conseil) que les noms
-   dont un .com ou un .ai est libre ou achetable sous le budget.
+1. widen the list toward **rarer** words (Zipf 1.5 to 3.0), Latin or Greek
+   forms, short compounds — `--no-zipf` turns off the frequency filter;
+2. run the search with the budget (`--budget-total`, `--max-price`);
+3. keep for the trademark check (by an attorney) only the names whose .com
+   or .ai is free or buyable within budget.

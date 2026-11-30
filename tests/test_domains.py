@@ -11,7 +11,7 @@ def test_free_domain_gets_registry_price_with_ai_two_year_minimum(net, cfg):
     net.add(RDAP_AI + "zxqvbtkl.ai", Response(status=404, url=""))
     r = Domains(net, cfg).check("zxqvbtkl.ai")
     assert r.available == 1 and r.method == "rdap"
-    assert r.price_year1 == 165.4            # 82.70 × 2 ans minimum
+    assert r.price_year1 == 165.4            # 82.70 × 2-year minimum
     assert r.price_source == "grid"
 
 
@@ -27,12 +27,12 @@ def test_nameservers_mean_taken_without_rdap_call(net, cfg):
     r = Domains(net, cfg).check("anvil.com")
     assert r.available == 0 and r.method == "dns"
     assert not any("rdap" in url for _, url, _ in net.log)
-    assert r.for_sale == 0                   # site actif, aucun indice
+    assert r.for_sale == 0                   # live site, no sale hint
 
 
 def test_afternic_parking_is_detected_without_price(net, cfg):
-    # Cas réel (gleam.ai, 2026-11-30) : NS afternic, page = redirection JS vers /lander,
-    # /lander redirige vers forsale.godaddy.com qui répond 403 sans navigateur.
+    # Real case (gleam.ai, 2026-11-30): afternic NS, page = JS redirect to /lander,
+    # /lander redirects to forsale.godaddy.com, which answers 403 without a browser.
     net.ns["gleam.ai"] = ["ns3.afternic.com", "ns4.afternic.com"]
     net.add("http://gleam.ai", ok(fixture_text("page_afternic_stub.html"), "http://gleam.ai/"))
     net.add("http://gleam.ai/lander", Response(status=403, url="https://forsale.godaddy.com/forsale/gleam.ai?utm=x"))
@@ -61,6 +61,6 @@ def test_unreachable_page_leaves_sale_untested(net, cfg):
 
 def test_extract_price_variants():
     assert extract_price('"priceCurrency": "USD", "price": "2500"') == 2500.0
-    assert extract_price('"price": "900", "priceCurrency": "EUR"') is None    # USD seulement
+    assert extract_price('"price": "900", "priceCurrency": "EUR"') is None    # USD only
     assert extract_price("Buy now for $3,995") == 3995.0
     assert extract_price("<html>nothing</html>") is None

@@ -37,7 +37,7 @@ def test_official_price_overrides_floor(net, cfg, monkeypatch):
     r = Domains(net, cfg).check("plenum.com")
     assert r.available == 0 and r.for_sale == 1 and r.sale_venue == "godaddy-afternic"
     assert r.price_year1 == 295000.0 and r.price_kind == "buy_now" and r.price_source == "godaddy_api"
-    assert "achat immédiat" in r.note
+    assert "buy now" in r.note
 
 
 def test_registry_premium_price_on_free_domain(net, cfg, monkeypatch):
@@ -67,4 +67,4 @@ def test_premium_without_fee_is_not_a_price(net, cfg, monkeypatch):
     net.add(URL % "lilting.com", ok({"domain": "lilting.com", "available": True, "inventory": "PREMIUM", "prices": [
         {"term": "YEAR", "period": 1, "price": {"currencyCode": "USD", "value": 2299}}]}))
     r = Domains(net, cfg).check("lilting.com")
-    assert r.for_sale == 1 and r.price_year1 is None and "sans prix d'achat" in r.note
+    assert r.for_sale == 1 and r.price_year1 is None and "no purchase price" in r.note

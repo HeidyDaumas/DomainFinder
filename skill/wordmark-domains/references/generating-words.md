@@ -1,93 +1,92 @@
-# Générer de bons mots candidats
+# Generating good candidate words
 
-L'outil vérifie et trie, il n'invente rien. La qualité de la shortlist
-dépend donc entièrement de la liste que tu lui donnes.
+The tool checks and sorts; it invents nothing. The quality of the shortlist
+depends entirely on the list you give it.
 
-## Ce qu'est un bon candidat
+## What makes a good candidate
 
-Un mot qu'un anglophone reconnaît tout de suite, qui fait image et qui reste
-rare dans le vocabulaire des marques tech. Il se prononce sans hésitation en
-anglais comme en français, et s'écrit comme il se dit.
+A word an English speaker recognizes at once, that paints a picture, and
+that is still rare among tech brands. It is pronounced without hesitation in
+English and in French, and spelled the way it sounds.
 
-| Bon | Pourquoi | Mauvais | Pourquoi |
+| Good | Why | Bad | Why |
 |---|---|---|---|
-| anvil | concret, imagé, connu | smart | trop fréquent, élogieux |
-| quench | verbe vif, rare en tech | light | trop fréquent, déposé partout |
-| molten | adjectif fort, sonore | nexus | usé par la tech |
-| ember | court, chaleureux | tinder | homonyme d'une marque mondiale connue |
-| furrow | rural, imagé | slag | sens péjoratif en argot |
-| brindle | rare, visuel | thorough | difficile à prononcer pour un francophone |
+| anvil | concrete, vivid, known | smart | too common, laudatory |
+| quench | lively verb, rare in tech | light | too common, registered everywhere |
+| molten | strong adjective, sonorous | nexus | worn out by tech |
+| ember | short, warm | tinder | same name as a famous global brand |
+| furrow | rural, vivid | slag | derogatory slang |
+| brindle | rare, visual | thorough | hard to pronounce for French speakers |
 
-Un bon candidat n'a pas forcément ses domaines libres : la plupart des mots
-anglais courants ont déjà leur .com, et souvent leur .ai, enregistrés ou en
-revente. C'est pour cela qu'il faut une centaine de mots, et viser la zone
-de fréquence où les domaines restent abordables (ci-dessous).
+A good candidate does not necessarily have free domains: most common English
+words already have their .com, and often their .ai, registered or up for
+resale. That is why you need about a hundred words, and why you should aim
+for the frequency range where domains stay affordable (below).
 
-## Fréquence d'usage (Zipf)
+## Usage frequency (Zipf)
 
-L'outil mesure la fréquence de chaque mot avec `wordfreq`, sur une échelle
-de 1 à 7. Il garde la zone de 2,5 à 4,5 :
+The tool measures each word's frequency with `wordfreq`, on a scale from 1
+to 7. It keeps the 2.5 to 4.5 range:
 
-- moins de 2,5 : mot peu connu (« tuyere », « bloomery ») ;
-- 2,5 à 3,5 : connu, peu courant, la meilleure zone (anvil 3,0 ; quench 2,9 ;
-  ember 3,0 ; molten 3,3) ;
-- 3,5 à 4,5 : courant (temper 3,8 ; swift 4,2) : le .com coûtera cher ;
-- plus de 4,5 : très courant (smart 4,8), rejeté.
+- under 2.5: little-known word ("tuyere", "bloomery");
+- 2.5 to 3.5: known but uncommon, the best range (anvil 3.0; quench 2.9;
+  ember 3.0; molten 3.3);
+- 3.5 to 4.5: common (temper 3.8; swift 4.2): the .com will be expensive;
+- over 4.5: very common (smart 4.8), rejected.
 
-Vise surtout la zone 2,5–3,5 : c'est là que les marques et les domaines
-encore libres sont les moins rares.
+Aim mostly for 2.5–3.5: that is where free trademarks and domains are least
+rare.
 
-## Répartition et forme
+## Mix and form
 
-- Environ 45 % de noms, 30 % de verbes, 25 % d'adjectifs. Un mot qui est à la
-  fois nom et verbe s'écrit `noun,verb`.
-- 4 à 9 lettres, un seul mot, en minuscules, lettres a à z seulement.
-- Forme de base : singulier pour les noms, infinitif sans « to » pour les
-  verbes.
-- Couvre tout le thème : objets, gestes, matières, lieux, qualités. Évite
-  trente variantes d'un même objet.
+- About 45% nouns, 30% verbs, 25% adjectives. A word that is both a noun and
+  a verb is written `noun,verb`.
+- 4 to 9 letters, a single word, lowercase, letters a to z only.
+- Base form: singular for nouns, infinitive without "to" for verbs.
+- Cover the whole theme: objects, actions, materials, places, qualities.
+  Avoid thirty variations on the same object.
 
-## À éviter
+## To avoid
 
-- **Élogieux** : `swift`, `prime`, `pure`, `bright`, `keen`, `sharp`… Ils
-  sont descriptifs pour n'importe quel produit, donc refusés à
-  l'enregistrement.
-- **Usés par la tech** : `atlas`, `nova`, `nexus`, `apex`, `pulse`, `spark`,
+- **Laudatory**: `swift`, `prime`, `pure`, `bright`, `keen`, `sharp`… They
+  are descriptive for any product, so they get refused at registration.
+- **Worn out by tech**: `atlas`, `nova`, `nexus`, `apex`, `pulse`, `spark`,
   `forge`, `beacon`, `summit`, `orbit`, `zenith`, `quantum`…
-- **Sens négatif ou gênant** en anglais, en français, en espagnol ou en
-  allemand (mort, échec, argot sexuel, insulte).
-- **Homonymes célèbres** : une grande marque mondiale du même nom, même dans
-  une autre classe.
-- **Orthographe ambiguë à l'oral** : `ph`, `gh` muet, doubles consonnes
-  rares.
+- **Negative or awkward meaning** in English, French, Spanish or German
+  (death, failure, sexual slang, insults).
+- **Famous namesakes**: a large global brand with the same name, even in
+  another field.
+- **Spelling that is ambiguous when spoken**: `ph`, silent `gh`, rare double
+  consonants.
 
-## Distinctivité (seulement si un produit est donné)
+## Distinctiveness (only if a product is given)
 
-La version lite ne vérifie pas les marques, mais un mot qui décrit le produit
-fera une marque refusée plus tard : autant l'écarter dès la génération.
+This tool does not check trademarks, but a word that describes the product
+will make a trademark that gets refused later: better to drop it at
+generation time.
 
-Ajoute les colonnes `distinctiveness` et `distinctiveness_reason` :
+Add the `distinctiveness` and `distinctiveness_reason` columns:
 
-| Valeur | Sens | Exemple pour un logiciel de capture de mouvement |
+| Value | Meaning | Example for motion-capture software |
 |---|---|---|
-| `generic` | le mot nomme le produit | `motion`, `sensor` |
-| `descriptive` | il décrit sa fonction ou une qualité | `track`, `grasp`, `nimble` |
-| `suggestive` | il l'évoque sans le décrire | `quill` (geste précis) |
-| `arbitrary` | aucun lien | `anvil` |
-| `unknown` | tu hésites | — |
+| `generic` | the word names the product | `motion`, `sensor` |
+| `descriptive` | it describes a function or a quality | `track`, `grasp`, `nimble` |
+| `suggestive` | it evokes the product without describing it | `quill` (precise gesture) |
+| `arbitrary` | no link at all | `anvil` |
+| `unknown` | you are unsure | — |
 
-Dans le doute, mets `unknown` plutôt que `arbitrary` : la frontière entre
-évocateur et descriptif est un jugement de conseil. L'outil élimine les
-`generic` et plafonne les `descriptive` à `WATCH`.
+When in doubt, use `unknown` rather than `arbitrary`: the line between
+suggestive and descriptive is a call for a trademark attorney. The tool drops
+`generic` words and caps `descriptive` ones at `WATCH`.
 
-## Exemple de fichier
+## Sample file
 
 ```csv
 word,pos,gloss
-anvil,noun,enclume
-quench,verb,tremper (l'acier) ; étancher
-molten,adjective,en fusion
-ember,noun,braise
-temper,"noun,verb",trempe ; tremper
-bellows,noun,soufflet de forge
+anvil,noun,metal block a smith hammers on
+quench,verb,cool hot steel; satisfy thirst
+molten,adjective,melted by heat
+ember,noun,glowing piece of coal
+temper,"noun,verb",hardness of steel; harden steel
+bellows,noun,device that blows air into a fire
 ```

@@ -1,18 +1,18 @@
-# Réglages par défaut de wordmark-domains.
+# Default settings for wordmark-domains.
 #
-# Ordre de priorité (le dernier gagne) : ce fichier → préférences de
-# l'onboarding (~/.config/wordmark-domains/config.yaml) → --config → options.
+# Precedence (last one wins): this file → onboarding preferences
+# (~/.config/wordmark-domains/config.yaml) → --config → command options.
 
 names:
   pos: [noun, verb, adjective]
   length: {min: 4, max: 9}
   zipf: {min: 2.5, max: 4.5}
-  # Adjectifs élogieux : descriptifs pour n'importe quel produit.
+  # Laudatory adjectives: descriptive for any product.
   laudatory: [best, better, smart, swift, prime, pure, super, ultra, great,
               top, perfect, premium, elite, bright, clever, brilliant, genius,
               ideal, supreme, superb, optimal, rapid, quick, fast, sharp,
               keen, true, sure, safe, secure, easy, simple, precise, exact]
-  # Racines saturées dans la tech : pénalisées au départage, pas éliminées.
+  # Roots worn out by tech brands: penalized in tie-breaks, not dropped.
   saturated: [atlas, apollo, nova, helix, prime, nexus, aegis, argo, chronos,
               titan, orbit, quantum, vertex, zenith, pulse, spark, forge,
               beacon, summit, apex]
@@ -21,22 +21,22 @@ domains:
   priority: [com, ai]
   allow_aftermarket: true
   max_price_usd: {com: 5000, ai: 5000}
-  # Budget total pour l'ensemble des domaines prioritaires (null = pas de
-  # limite). Si .com + .ai le dépassent, le .ai est écarté, le .com gardé.
+  # Total budget for all priority domains together (null = no limit). If
+  # .com + .ai go over it, the .ai is dropped and the .com kept.
   budget_total_usd: null
-  # Durée minimale d'enregistrement au registre (le .ai se prend sur 2 ans).
+  # Minimum registration term at the registry (.ai is registered for 2 years).
   min_years: {ai: 2}
   rdap_overrides:
     io: "https://rdap.identitydigital.services/rdap/"
-  registrar_grid: porkbun   # POST /api/json/v3/pricing/get, sans clé
+  registrar_grid: porkbun   # POST /api/json/v3/pricing/get, no key
   aftermarket:
-    # Vérifiés sur cas réels le 2026-11-30.
+    # Checked on real cases on 2026-11-30.
     ns_patterns:
       afternic.com: godaddy-afternic
       atom.com: atom
       spaceship.net: spaceship     # launch1/launch2.spaceship.net (tally.ai, folio.ai, 2026-11-30)
-    # Une page d'accueil qui redirige vers ces hôtes vaut indice de vente.
-    # Vérifiés : forsale.godaddy.com, atom.com. Non vérifiés : dan.com,
+    # A home page that redirects to one of these hosts counts as a sale hint.
+    # Checked: forsale.godaddy.com, atom.com. Not checked yet: dan.com,
     # sedo.com, hugedomains.com.
     sale_hosts:
       forsale.godaddy.com: godaddy-afternic
@@ -48,7 +48,7 @@ domains:
                    "get this domain", "make an offer"]
 
 ranking:
-  # decision > mot courant EN > .com+.ai acquérables > prix total > départage
+  # decision > common English word > .com+.ai buyable > total price > tie-break
   order: [decision, en_common_word, priority_domains, priority_cost, tiebreak_score]
 
 cache:

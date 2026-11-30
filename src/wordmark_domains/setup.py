@@ -1,14 +1,14 @@
-"""Onboarding : dossier utilisateur, préférences, clés d'API, état de la configuration.
+"""Onboarding: user folder, preferences, API keys, configuration status.
 
-Tout vit dans un seul dossier, lu par la commande comme par le serveur MCP :
+Everything lives in one folder, read by the command and by the MCP server:
 
-  ~/.config/wordmark-domains/config.yaml   préférences, fusionnées après les défauts
-  ~/.config/wordmark-domains/.env          clés d'API (chmod 600), chargées sans écraser l'environnement
+  ~/.config/wordmark-domains/config.yaml   preferences, merged after the defaults
+  ~/.config/wordmark-domains/.env          API keys (chmod 600), loaded without overriding the environment
 
-`WORDMARK_DOMAINS_HOME` (ou `XDG_CONFIG_HOME`) déplace ce dossier, mais jamais
-dans un dépôt git : l'outil refuse d'y écrire une clé, même si le fichier
-serait ignoré par git.
-Les clés ne sont jamais affichées : l'état dit seulement « définie » ou « absente ».
+`WORDMARK_DOMAINS_HOME` (or `XDG_CONFIG_HOME`) moves this folder, but never
+into a git repository: the tool refuses to write a key there, even if git
+would ignore the file.
+Keys are never shown: the status only says "set" or "missing".
 """
 
 from __future__ import annotations
@@ -23,20 +23,20 @@ import yaml
 
 from . import __version__, env
 
-# Clés d'API facultatives : ce qu'elles apportent, en une ligne.
+# Optional API keys: what each one adds, in one line.
 API_KEYS = {
-    "DYNADOT_API_KEY": "Dynadot : prix registre exacts (premium compris) des domaines libres",
-    "GODADDY_PAT": "GoDaddy : confirmation officielle des ventes, prix « acheter maintenant » Afternic",
+    "DYNADOT_API_KEY": "Dynadot: exact registry prices (premium included) for free domains",
+    "GODADDY_PAT": 'GoDaddy: official confirmation of domains for sale, Afternic "buy now" prices',
 }
 
 CONFIG_HEADER = (
-    "# Préférences de wordmark-domains, fusionnées après les défauts du paquet.\n"
-    "# Modifier à la main ou avec : wordmark-domains setup set clé.pointée=valeur\n"
+    "# wordmark-domains preferences, merged after the package defaults.\n"
+    "# Edit by hand or with: wordmark-domains setup set dotted.key=value\n"
 )
 ENV_TEMPLATE = (
-    "# Clés d'API de wordmark-domains, toutes facultatives. Une ligne NOM=valeur.\n"
-    "# Fichier lisible par toi seul (chmod 600). Ne le partage pas, ne le commite pas.\n"
-    "# Remplir avec : wordmark-domains setup key NOM   (saisie masquée)\n"
+    "# wordmark-domains API keys, all optional. One NAME=value line per key.\n"
+    "# Only you can read this file (chmod 600). Do not share it, do not commit it.\n"
+    "# Fill it with: wordmark-domains setup key NAME   (hidden input)\n"
     + "".join(f"# {name}=\n" for name in API_KEYS)
 )
 _SECRET_NAME = re.compile(r"[A-Z][A-Z0-9_]*")
@@ -56,7 +56,7 @@ def env_path() -> Path:
     return home() / ".env"
 
 
-# ------------------------------------------------------------------ lecture
+# ------------------------------------------------------------------ reading
 def load_user_config() -> dict:
     p = config_path()
     if not p.exists():
@@ -69,9 +69,9 @@ def load_user_env() -> list[str]:
     return env.load(p) if p.exists() else []
 
 
-# ----------------------------------------------------------------- écriture
+# ------------------------------------------------------------------ writing
 def inside_git_repo(path: Path) -> Path | None:
-    """Racine du dépôt git qui contiendrait `path`, ou None."""
+    """Root of the git repository that would contain `path`, or None."""
     p = path.expanduser().resolve()
     for parent in (p, *p.parents):
         if (parent / ".git").exists():
@@ -81,12 +81,12 @@ def inside_git_repo(path: Path) -> Path | None:
 
 def _refuse_repo(path: Path) -> None:
     if repo := inside_git_repo(path):
-        raise ValueError(f"refusé : {path} est dans le dépôt git {repo}. Les clés d'API vivent hors de "
-                         "tout dépôt (défaut ~/.config/wordmark-domains), même ignorées par git.")
+        raise ValueError(f"{path} is inside the git repository {repo}. API keys live outside "
+                         "any repository (default ~/.config/wordmark-domains), even if git ignores them.")
 
 
 def init() -> dict:
-    """Crée le dossier et les deux fichiers s'ils manquent. N'écrase jamais rien."""
+    """Create the folder and both files if they are missing. Never overwrite anything."""
     d = home()
     _refuse_repo(d)
     d.mkdir(parents=True, exist_ok=True)
@@ -109,24 +109,24 @@ def _write_config(data: dict) -> None:
 
 
 def set_values(pairs: list[str]) -> dict:
-    """`clé.pointée=valeur` ; la valeur est lue en YAML (20000, false, [com, ai]).
-    Refuse les noms en MAJUSCULES : ce sont des clés d'API, elles vont dans .env."""
+    """`dotted.key=value`; the value is parsed as YAML (20000, false, [com, ai]).
+    Refuse UPPERCASE names: those are API keys, and they go in .env."""
     data = load_user_config()
     applied = {}
     for pair in pairs:
         key, sep, raw = pair.partition("=")
         key = key.strip()
         if not sep or not key:
-            raise ValueError(f"attendu clé=valeur : {pair!r}")
+            raise ValueError(f"expected key=value: {pair!r}")
         if _SECRET_NAME.fullmatch(key):
-            raise ValueError(f"{key} ressemble à une clé d'API : utiliser `wordmark-domains setup key {key}`")
+            raise ValueError(f"{key} looks like an API key: use `wordmark-domains setup key {key}`")
         value = yaml.safe_load(raw) if raw.strip() else None
         node = data
         *parents, leaf = key.split(".")
         for part in parents:
             node = node.setdefault(part, {})
             if not isinstance(node, dict):
-                raise ValueError(f"{key} : {part} n'est pas une section")
+                raise ValueError(f"{key}: {part} is not a section")
         node[leaf] = value
         applied[key] = value
     _write_config(data)
@@ -134,12 +134,12 @@ def set_values(pairs: list[str]) -> dict:
 
 
 def set_secret(name: str, value: str) -> None:
-    """Écrit NOM=valeur dans .env (remplace la ligne existante ou commentée)."""
+    """Write NAME=value to .env (replaces the existing or commented-out line)."""
     if not _SECRET_NAME.fullmatch(name):
-        raise ValueError(f"nom de variable invalide : {name!r}")
+        raise ValueError(f"invalid variable name: {name!r}")
     value = value.strip()
     if not value or "\n" in value:
-        raise ValueError("valeur vide ou sur plusieurs lignes")
+        raise ValueError("empty or multi-line value")
     init()
     lines = env_path().read_text(encoding="utf-8").splitlines()
     pattern = re.compile(rf"^\s*#?\s*(?:export\s+)?{re.escape(name)}\s*=")
@@ -162,7 +162,7 @@ def mark_done() -> str:
     return stamp
 
 
-# -------------------------------------------------------------------- état
+# ------------------------------------------------------------------- status
 def _env_private() -> bool | None:
     p = env_path()
     if not p.exists():
@@ -171,7 +171,7 @@ def _env_private() -> bool | None:
 
 
 def status(*, public_ip: str | None = None) -> dict:
-    """État de l'onboarding, sans aucune valeur secrète."""
+    """Onboarding status, without any secret value."""
     from . import config as C
 
     load_user_env()

@@ -1,49 +1,49 @@
 # wordmark-domains
 
-Trouver un nom de marque parmi des mots anglais courants (noms, verbes,
-adjectifs) sur un thème, et savoir lesquels ont un **.com** et un **.ai**
-achetables, à quel prix.
+Find a brand name among common English words (nouns, verbs, adjectives) on a
+theme, and see which ones have a **.com** and a **.ai** you can actually buy,
+and at what price.
 
-Pour chaque mot, l'outil vérifie le .com et le .ai :
+For each word, the tool checks the .com and the .ai:
 
-- **libre** au registre, avec le prix d'enregistrement (le .ai se prend pour
-  deux ans minimum) ;
-- **en vente** sur le marché secondaire (Afternic/GoDaddy, Atom, Spaceship…),
-  avec le prix quand la page l'affiche ;
-- **pris**, sans signe de vente.
+- **free** at the registry, with the registration price (.ai is registered
+  for two years minimum);
+- **for sale** on the aftermarket (Afternic/GoDaddy, Atom, Spaceship…), with
+  the price when the sale page shows it;
+- **taken**, with no sign of a sale.
 
-Il classe ensuite les mots : décision (`GO`, `GO_COND`, `DROP`), puis ceux
-dont le .com **et** le .ai sont achetables, puis le prix total, du moins cher
-au plus cher. Une interface HTML (`dashboard.html`) permet de filtrer, trier
-et noter les noms.
+It then ranks the words: decision (`GO`, `GO_COND`, `DROP`), then the words
+whose .com **and** .ai can both be bought, then total price, cheapest first.
+A single-file HTML page (`dashboard.html`) lets you filter, sort and rate the
+names.
 
-> **Aucune marque n'est vérifiée.** Un domaine libre ne dit rien d'une marque :
-> avant d'acheter, faire vérifier la shortlist (INPI, EUIPO, USPTO) par un
-> conseil en propriété industrielle.
+> **No trademark is checked.** A free domain says nothing about trademarks.
+> Before buying, have the shortlist checked (INPI, EUIPO, USPTO) by a
+> trademark attorney.
 
-| Plateforme | Comment il s'utilise |
+| Platform | How it is used |
 |---|---|
-| Claude Code | skill `wordmark-domains` + commande `wordmark-domains` |
-| Codex (CLI, IDE) | même skill (format Agent Skills) + même commande |
-| ChatGPT | serveur MCP exposé en HTTPS ([docs/chatgpt.md](docs/chatgpt.md)) |
+| Claude Code | `wordmark-domains` skill + `wordmark-domains` command |
+| Codex (CLI, IDE) | same skill (Agent Skills format) + same command |
+| ChatGPT | MCP server exposed over HTTPS ([docs/chatgpt.md](docs/chatgpt.md)) |
 
-## Installation
+## Install
 
-Prérequis : [`uv`](https://docs.astral.sh/uv/) et Python 3.11 ou plus.
+Requirements: [`uv`](https://docs.astral.sh/uv/) and Python 3.11 or later.
 
 ```bash
-./install.sh            # commande + skill pour Claude Code et Codex
-./install.sh --mcp      # en plus : serveur MCP enregistré dans Claude Code
+./install.sh            # command + skill for Claude Code and Codex
+./install.sh --mcp      # also registers the MCP server in Claude Code
 ```
 
-- `uv tool install --editable .` met `wordmark-domains` et
-  `wordmark-domains-mcp` dans le PATH ;
-- le skill est lié dans `~/.claude/skills/` (Claude Code) et
-  `~/.agents/skills/` (Codex). Un lien `wordmark-domains` déjà présent est
-  remplacé ;
-- avec `--mcp` : `claude mcp add --scope user wordmark-domains -- wordmark-domains mcp`.
+- `uv tool install --editable .` puts `wordmark-domains` and
+  `wordmark-domains-mcp` on your PATH;
+- the skill is linked into `~/.claude/skills/` (Claude Code) and
+  `~/.agents/skills/` (Codex). An existing `wordmark-domains` link is
+  replaced;
+- with `--mcp`: `claude mcp add --scope user wordmark-domains -- wordmark-domains mcp`.
 
-Codex peut aussi utiliser le serveur MCP, dans `~/.codex/config.toml` :
+Codex can also use the MCP server, in `~/.codex/config.toml`:
 
 ```toml
 [mcp_servers.wordmark-domains]
@@ -51,137 +51,137 @@ command = "wordmark-domains"
 args = ["mcp"]
 ```
 
-Désinstaller : `uv tool uninstall wordmark-domains`, puis supprimer les deux
-liens `wordmark-domains` des dossiers de skills.
+Uninstall: `uv tool uninstall wordmark-domains`, then remove the two
+`wordmark-domains` links from the skills folders.
 
-## Onboarding et clés d'API
+## Onboarding and API keys
 
-À la première demande, le skill lance l'onboarding
-(`skill/wordmark-domains/references/onboarding.md`). Il demande :
-- les extensions à vérifier et le budget ;
-- l'accord pour lire les pages de vente protégées ;
-- les clés d'API facultatives.
+On the first request, the skill runs the onboarding
+(`skill/wordmark-domains/references/onboarding.md`). It asks for:
+- the extensions to check and the budget;
+- consent to read protected sale pages;
+- optional API keys.
 
-Tout est enregistré **hors du dépôt**, dans `~/.config/wordmark-domains/` :
+Everything is stored **outside the repository**, in `~/.config/wordmark-domains/`:
 
-| Fichier | Contenu |
+| File | Content |
 |---|---|
-| `config.yaml` | préférences, fusionnées après les défauts (`--config` et les options passent devant) |
-| `.env` | clés d'API, `chmod 600`, chargées sans écraser l'environnement |
+| `config.yaml` | preferences, merged after the defaults (`--config` and command options still win) |
+| `.env` | API keys, `chmod 600`, loaded without overriding the environment |
 
-**Aucune clé d'API n'est nécessaire, et aucune ne vit dans le dépôt**, pas
-même dans un fichier ignoré par git. L'outil refuse d'écrire une clé dans un
-dossier qui se trouve dans un dépôt git, et un test vérifie qu'aucun fichier
-`.env` ni aucune valeur de clé n'est présent dans le projet. Les clés se
-lisent dans l'environnement ou dans `~/.config/wordmark-domains/.env`.
+**No API key is required, and none lives in the repository**, not even in a
+git-ignored file. The tool refuses to write a key into a folder that sits
+inside a git repository, and a test fails if a `.env` file or a key value
+appears anywhere in the project. Keys are read from the environment or from
+`~/.config/wordmark-domains/.env`.
 
 ```bash
-wordmark-domains setup                   # état : dossier, clés présentes (jamais leur valeur), préférences
+wordmark-domains setup                   # status: folder, which keys are set (never their value), preferences
 wordmark-domains setup set domains.budget_total_usd=20000 domains.aftermarket.browser_fetch=false
-wordmark-domains setup key DYNADOT_API_KEY   # saisie masquée, dans ton propre terminal
-wordmark-domains setup --ip              # IP publique, à autoriser chez Dynadot
-wordmark-domains apis                    # quelles sources de prix marchent
-wordmark-domains setup done              # marque l'onboarding comme fait
+wordmark-domains setup key DYNADOT_API_KEY   # hidden input, in your own terminal
+wordmark-domains setup --ip              # public IP, to allow on Dynadot
+wordmark-domains apis                    # which price sources work
+wordmark-domains setup done              # marks the onboarding as done
 ```
 
-| Clé (facultative) | Apporte |
+| Key (optional) | Adds |
 |---|---|
-| `DYNADOT_API_KEY` | prix d'enregistrement exact, premium compris, d'un domaine libre |
-| `GODADDY_PAT` | confirmation officielle d'une vente, prix « acheter maintenant » des annonces Afternic |
+| `DYNADOT_API_KEY` | exact registration price, premium included, for a free domain |
+| `GODADDY_PAT` | official confirmation of a sale, "buy now" price of Afternic listings |
 
-Étapes détaillées : `skill/wordmark-domains/references/api-keys.md`.
+Step-by-step: `skill/wordmark-domains/references/api-keys.md`.
 
-## Utilisation
+## Usage
 
-Avec un agent : « trouve des noms sur le thème de la mer avec le .com et le
-.ai dispo ». Le skill génère environ 120 mots, les filtre, lance la recherche
-et résume le classement.
+With an agent: "find names on the theme of the sea with the .com and .ai
+available". The skill generates about 120 words, filters them, runs the
+search and summarizes the ranking.
 
-À la main :
+By hand:
 
 ```bash
-wordmark-domains filter --words mots.csv                  # filtres de mots, sans réseau
-wordmark-domains search --theme "mer" --words mots.csv    # domaines, prix, classement, interface
-wordmark-domains check ember                              # un seul mot, en JSON
-wordmark-domains dashboard --run DIR --run DIR --out page.html   # interface sur plusieurs passages
-wordmark-domains config                                   # réglages effectifs
+wordmark-domains filter --words words.csv                  # word filters, no network
+wordmark-domains search --theme "sea" --words words.csv    # domains, prices, ranking, dashboard
+wordmark-domains check ember                               # one word, JSON
+wordmark-domains dashboard --run DIR --run DIR --out page.html   # one page for several runs
+wordmark-domains config                                    # effective settings
 ```
 
-Pour un agent : `--json` sur `setup`, `filter` et `search` (la progression
-part sur la sortie d'erreur, la sortie standard ne contient que le JSON).
+For agents: `--json` on `setup`, `filter` and `search` (progress goes to
+stderr, stdout only carries the JSON).
 
-Format de `mots.csv` (gabarit : `skill/wordmark-domains/assets/words-template.csv`) :
+`words.csv` format (template: `skill/wordmark-domains/assets/words-template.csv`):
 
 ```csv
 word,pos,gloss
-anvil,noun,enclume
-temper,verb,tremper l'acier
-molten,adjective,en fusion
+anvil,noun,metal block a smith hammers on
+temper,verb,harden steel by heating and cooling
+molten,adjective,melted by heat
 ```
 
-Options utiles de `search` : `--tlds com,ai`, `--max-price com=3000`,
-`--budget-total 20000` (.com + .ai ensemble ; au-delà, le .ai est écarté),
-`--field "logiciel de …"` (écarte les mots qui décrivent le produit),
-`--no-filter`, `--limit 20` pour un essai.
+Useful `search` options: `--tlds com,ai`, `--max-price com=3000`,
+`--budget-total 20000` (.com + .ai together; above it, the .ai is dropped),
+`--field "software that …"` (drops words that describe the product),
+`--no-filter`, `--limit 20` for a trial run.
 
-Durée : une à deux secondes par mot. Les réponses sont gardées 7 jours en
-cache (`~/.cache/wordmark-domains`) : relancer coûte presque rien.
+Time: one to two seconds per word. Responses are cached for 7 days
+(`~/.cache/wordmark-domains`), so a rerun costs almost nothing.
 
-## Ce que produit une recherche
+## What a search produces
 
-Dans `~/wordmark-domains-runs/<thème>-<date>/` :
+In `~/wordmark-domains-runs/<theme>-<date>/`:
 
-| Fichier | Contenu |
+| File | Content |
 |---|---|
-| `report.md` | classement, écartés, filtrés, points à vérifier |
-| `ranking.csv` | une ligne par mot |
-| `words.csv` | les mots reçus, retenus ou filtrés, avec la raison |
-| `results.json` | tout, pour un autre outil |
-| `dashboard.html` | interface autonome, sans serveur ; étoiles et notes restent dans le navigateur |
+| `report.md` | ranking, dropped, filtered, things to check |
+| `ranking.csv` | one row per word |
+| `words.csv` | words received, kept or filtered, with the reason |
+| `results.json` | everything, for another tool |
+| `dashboard.html` | standalone page, no server; stars and notes stay in your browser |
 
-## Règles appliquées
+## Rules
 
-**Filtres de mots** (gratuits, avant toute requête) : un seul mot en lettres
-a-z, 4 à 9 lettres, nom, verbe ou adjectif, fréquence d'usage (Zipf,
-`wordfreq`) entre 2,5 et 4,5. Les adjectifs élogieux (`smart`, `swift`,
-`prime`…) sont marqués descriptifs. `--no-filter` désactive tout, sauf les
-caractères invalides et les doublons.
+**Word filters** (free, before any request): a single word in letters a-z,
+4 to 9 letters, noun, verb or adjective, usage frequency (Zipf scale,
+`wordfreq`) between 2.5 and 4.5. Laudatory adjectives (`smart`, `swift`,
+`prime`…) are flagged as descriptive. `--no-filter` turns everything off
+except invalid characters and duplicates.
 
-**Domaines** : DNS puis RDAP (serveur officiel du registre). Si le domaine
-est pris, l'outil cherche un indice de vente : serveurs de noms d'une place de
-marché, redirection vers une page de vente ou texte « is for sale »… Les
-motifs ont été vérifiés sur des cas réels.
+**Domains**: DNS, then RDAP (the registry's official server). When a domain
+is taken, the tool looks for a sale hint: marketplace name servers, a
+redirect to a sale page, or text such as "is for sale". The patterns were
+checked on real cases.
 
-**Prix** :
-- grille Porkbun pour un domaine libre, ou Dynadot et GoDaddy si une clé est
-  là ;
-- prix lu sur la page de vente sinon. Un **plancher** (offre minimale du
-  vendeur) n'est jamais compté comme un prix d'achat ;
-- les pages Afternic/GoDaddy et Atom bloquent les robots. L'outil peut les
-  lire en se présentant comme Chrome (`curl_cffi`). C'est un contournement
-  de protection anti-robot, soumis à l'accord donné à l'onboarding
+**Prices**:
+- Porkbun price list for a free domain, or Dynadot and GoDaddy when a key is
+  set;
+- otherwise the price read on the sale page. A **floor** (the seller's
+  minimum offer) never counts as a purchase price;
+- Afternic/GoDaddy and Atom pages block bots. The tool can read them by
+  presenting itself as Chrome (`curl_cffi`). This works around anti-bot
+  protection and depends on the consent given at onboarding
   (`domains.aftermarket.browser_fetch`).
 
-**Décision** :
-- `GO` : .com achetable (libre, ou en vente sous le plafond, 5 000 $ par
-  défaut) ;
-- `GO_COND` : .com en vente sans prix lisible ou avec seulement un plancher,
-  ou .com pris mais .ai achetable ;
-- `DROP` : ni l'un ni l'autre ;
-- un mot descriptif ne dépasse jamais `WATCH`.
+**Decision**:
+- `GO`: the .com can be bought (free, or for sale under the cap, $5,000 by
+  default);
+- `GO_COND`: the .com is for sale with no readable price or only a floor, or
+  the .com is taken but the .ai can be bought;
+- `DROP`: neither;
+- a descriptive word never goes above `WATCH`.
 
-Réglages complets : [src/wordmark_domains/defaults.yaml](src/wordmark_domains/defaults.yaml).
+All settings: [src/wordmark_domains/defaults.yaml](src/wordmark_domains/defaults.yaml).
 
-## Limites connues
+## Known limits
 
-- Un domaine libre peut être « premium » au registre : prix plus élevé,
-  invisible dans la grille. Dynadot le donne.
-- Pas d'indice de vente ne veut pas dire invendable.
-- Aucune API ne donne le prix d'une annonce « faire une offre » : il faut le
-  demander au vendeur, et passer par un service d'entiercement pour payer.
+- A free domain can be "premium" at the registry: higher price, invisible in
+  the price list. Dynadot shows it.
+- No sale hint does not mean the domain is not for sale.
+- No API gives the price of a "make an offer" listing: ask the seller, and
+  pay through an escrow service.
 
 ## Tests
 
 ```bash
-uv run --extra dev pytest           # hors ligne, sur des réponses réelles enregistrées
+uv run --extra dev pytest           # offline, on recorded real responses
 ```

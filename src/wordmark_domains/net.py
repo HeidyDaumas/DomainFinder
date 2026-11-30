@@ -1,7 +1,7 @@
-"""Accès réseau : HTTP avec cache disque, limiteur par hôte, requêtes DNS.
+"""Network access: HTTP with a disk cache, a per-host rate limiter, DNS queries.
 
-Tout appel réseau du paquet passe par `Net`, ce qui permet de le remplacer
-par un faux dans les tests (voir tests/conftest.py).
+Every network call in the package goes through `Net`, so tests can replace it
+with a fake (see tests/conftest.py).
 """
 
 from __future__ import annotations
@@ -18,8 +18,8 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 def _ssl_context() -> ssl.SSLContext:
-    """Magasin de certificats `certifi` quand il est là : le Python d'uv sur
-    macOS n'a pas tous les racines (GlobalSign R46 manquait pour api.dynadot.com)."""
+    """Use the `certifi` certificate store when it is installed: uv's Python on
+    macOS lacks some root certificates (GlobalSign R46 was missing for api.dynadot.com)."""
     try:
         import certifi
         return ssl.create_default_context(cafile=certifi.where())
@@ -35,8 +35,8 @@ MAX_BODY = 512 * 1024
 
 @dataclass
 class Response:
-    status: int | None          # None = échec réseau (timeout, DNS, TLS…)
-    url: str                    # URL finale, après redirections
+    status: int | None          # None = network failure (timeout, DNS, TLS…)
+    url: str                    # final URL, after redirects
     text: str = ""
     error: str | None = None
 
@@ -45,7 +45,7 @@ class Response:
 
 
 class RateLimiter:
-    """Intervalle minimal entre deux requêtes vers un même hôte."""
+    """Minimum interval between two requests to the same host."""
 
     def __init__(self) -> None:
         self._lock = threading.Lock()
@@ -101,7 +101,7 @@ class Net:
 
     def _cache_put(self, path: Path | None, resp: Response) -> None:
         if not path or resp.status is None:
-            return                      # une erreur réseau ne se met jamais en cache
+            return                      # a network error is never cached
         path.parent.mkdir(parents=True, exist_ok=True)
         tmp = path.with_suffix(".tmp")
         tmp.write_text(json.dumps({"ts": time.time(), "status": resp.status,
@@ -109,8 +109,8 @@ class Net:
         tmp.replace(path)
 
     def forget(self, url: str, *, method: str = "GET", json_body: dict | None = None) -> None:
-        """Retire une réponse du cache : un 200 dont le contenu n'est pas celui
-        attendu (page « Request Rejected » d'un pare-feu) ne doit pas survivre."""
+        """Remove a response from the cache: a 200 whose content is not the
+        expected one (a firewall "Request Rejected" page) must not survive."""
         body = json.dumps(json_body, separators=(",", ":")) if json_body is not None else None
         key = self._key(method, url, body)
         if key is not None and key.exists():
@@ -141,28 +141,28 @@ class Net:
         except urllib.error.HTTPError as e:
             try:
                 text = e.read(MAX_BODY).decode("utf-8", errors="replace")
-            except Exception:  # noqa: BLE001 — corps illisible, le statut suffit
+            except Exception:  # noqa: BLE001 — unreadable body, the status is enough
                 text = ""
             resp = Response(status=e.code, url=e.geturl() or url, text=text)
-        except Exception as e:  # noqa: BLE001 — timeout, DNS, TLS, connexion refusée
+        except Exception as e:  # noqa: BLE001 — timeout, DNS, TLS, connection refused
             return Response(status=None, url=url, error=f"{type(e).__name__}: {e}")
         if resp.status in cache_statuses:
             self._cache_put(key, resp)
         return resp
 
-    # ------------------------------------------------- navigateur (curl_cffi)
+    # ---------------------------------------------------- browser (curl_cffi)
     def request_browser(self, url: str, *, ttl: float | None = None,
                         min_interval: float = 1.0) -> Response:
-        """GET avec une empreinte TLS de navigateur, pour les pages derrière un
-        pare-feu anti-robot (Afternic/GoDaddy, Atom). Même cache disque (clé
-        « BROWSER »), même limiteur par hôte. Sans curl_cffi : erreur, pas de 200."""
+        """GET with a browser TLS fingerprint, for pages behind an anti-bot
+        firewall (Afternic/GoDaddy, Atom). Same disk cache (key "BROWSER"),
+        same per-host rate limiter. Without curl_cffi: an error, never a 200."""
         key = self._key("BROWSER", url, None)
         if (hit := self._cache_get(key, ttl)) is not None:
             return hit
         try:
             from curl_cffi import requests as cffi
         except ImportError:
-            return Response(status=None, url=url, error="curl_cffi absent : page non relue")
+            return Response(status=None, url=url, error="curl_cffi not installed: page not read")
         host = urlsplit(url).hostname or ""
         self.limiter.set_interval(host, min_interval)
         self.limiter.wait(host)
@@ -171,7 +171,7 @@ class Net:
         try:
             r = cffi.get(url, impersonate="chrome", timeout=self.timeout, allow_redirects=True,
                          headers={"Accept-Language": "en-US,en;q=0.9"})
-        except Exception as e:  # noqa: BLE001 — timeout, TLS, connexion refusée
+        except Exception as e:  # noqa: BLE001 — timeout, TLS, connection refused
             return Response(status=None, url=url, error=f"{type(e).__name__}: {e}")
         resp = Response(status=r.status_code, url=str(r.url), text=r.text[:MAX_BODY])
         if resp.status == 200:
@@ -180,8 +180,8 @@ class Net:
 
     # -------------------------------------------------------------- DNS
     def nameservers(self, domain: str) -> list[str] | None:
-        """Serveurs de noms du domaine. [] = aucun (NXDOMAIN ou pas délégué),
-        None = la requête a échoué (on ne conclut rien)."""
+        """The domain's name servers. [] = none (NXDOMAIN or not delegated),
+        None = the query failed (we conclude nothing)."""
         import dns.exception
         import dns.resolver
 

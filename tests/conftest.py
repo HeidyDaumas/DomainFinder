@@ -22,7 +22,7 @@ class _Limiter:
 
 
 class FakeNet:
-    """Remplace Net : routes HTTP et DNS déclarées par le test, aucun réseau."""
+    """Stands in for Net: HTTP and DNS routes declared by the test, no network."""
 
     def __init__(self):
         self.routes = {}          # (method, url) -> Response | callable(json_body) -> Response
@@ -40,7 +40,7 @@ class FakeNet:
         self.log.append((method, url, json_body))
         handler = self.routes.get((method, url))
         if handler is None:
-            return Response(status=None, url=url, error="route absente du test")
+            return Response(status=None, url=url, error="route not declared by the test")
         return handler(json_body) if callable(handler) else handler
 
     def nameservers(self, domain):
@@ -53,8 +53,24 @@ def ok(obj, url="https://x") -> Response:
 
 
 @pytest.fixture(autouse=True)
+def isolated_api_keys():
+    """API keys set during a test (setup.set_secret writes os.environ) never leak into the next one."""
+    import os
+    names = ("DYNADOT_API_KEY", "GODADDY_PAT", "TLDSPY_API_KEY")
+    saved = {n: os.environ.get(n) for n in names}
+    for n in names:
+        os.environ.pop(n, None)
+    yield
+    for n, v in saved.items():
+        if v is None:
+            os.environ.pop(n, None)
+        else:
+            os.environ[n] = v
+
+
+@pytest.fixture(autouse=True)
 def isolated_home(tmp_path, monkeypatch):
-    """Jamais le dossier utilisateur réel (préférences, clés) dans les tests."""
+    """Never use the real user folder (preferences, keys) in tests."""
     home = tmp_path / "wordmark-home"
     monkeypatch.setenv("WORDMARK_DOMAINS_HOME", str(home))
     return home

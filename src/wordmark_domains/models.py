@@ -1,8 +1,8 @@
-"""Résultat « marques » minimal.
+"""Minimal "trademarks" result.
 
-La version lite ne vérifie aucune marque : chaque mot porte un verdict
-`NON_VERIFIE`. Le format de results.json reste celui de la version complète
-(wordmark-domains), pour que l'interface et les autres outils le lisent tels quels.
+The lite version checks no trademark: each word carries the verdict
+`NON_VERIFIE`. results.json keeps the format of the full version
+(wordmark-domains), so the dashboard and other tools can read it as is.
 """
 
 from __future__ import annotations

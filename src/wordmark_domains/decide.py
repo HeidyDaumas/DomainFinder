@@ -1,5 +1,5 @@
-"""Décision et classement. Version lite : le verdict marques vaut toujours
-NON_VERIFIE, la décision ne dépend que des domaines prioritaires et du budget."""
+"""Decision and ranking. Lite version: the trademark verdict is always
+NON_VERIFIE, so the decision depends only on the priority domains and the budget."""
 
 from __future__ import annotations
 
@@ -17,7 +17,7 @@ class TldState:
     tld: str
     state: str                  # REGISTRABLE | EN_VENTE | PRIS | INCONNU | NON_VERIFIE
     acquirable: bool
-    cost: float | None          # coût d'acquisition (année 1) si acquérable ou en vente
+    cost: float | None          # acquisition cost (year 1) if acquirable or for sale
     venue: str | None = None
     url: str | None = None
     note: str | None = None
@@ -36,7 +36,7 @@ class Verdict:
     tm_markets: dict
     tm_conflicts: list
     domains: dict = field(default_factory=dict)      # tld -> TldState
-    priority_domains: int = 4                         # 1 .com+.ai | 2 .com | 3 .ai | 4 aucun
+    priority_domains: int = 4                         # 1 .com+.ai | 2 .com | 3 .ai | 4 none
     priority_cost: float | None = None
     en_common_word: bool = False
     tiebreak_score: float = 0.0
@@ -53,9 +53,9 @@ class Verdict:
 def tld_state(r: DomainResult | None, tld: str, cfg: dict) -> TldState:
     dom = cfg["domains"]
     if r is None:
-        return TldState(tld, "NON_VERIFIE", False, None, note="non vérifié (marque bloquante)")
+        return TldState(tld, "NON_VERIFIE", False, None, note="not checked (blocking trademark)")
     if r.available == 1:
-        return TldState(tld, "REGISTRABLE", True, r.price_year1, venue="registre",
+        return TldState(tld, "REGISTRABLE", True, r.price_year1, venue="registry",
                         note=r.note)
     if r.available is None:
         return TldState(tld, "INCONNU", False, None, note=r.error)
@@ -66,16 +66,16 @@ def tld_state(r: DomainResult | None, tld: str, cfg: dict) -> TldState:
               and (cap is None or r.price_year1 <= cap) and not floor)
         note = r.note
         if floor and r.price_year1 is not None:
-            note = (f"prix plancher (offre minimale du vendeur), pas un prix d'achat"
-                    + (" ; au-dessus du plafond" if cap is not None and r.price_year1 > cap else " ; à négocier")
-                    + (f" ; {r.note}" if r.note else ""))
+            note = (f"floor price (seller's minimum offer), not a purchase price"
+                    + ("; above the cap" if cap is not None and r.price_year1 > cap else "; to negotiate")
+                    + (f"; {r.note}" if r.note else ""))
         return TldState(tld, "EN_VENTE", bool(ok), r.price_year1, r.sale_venue, r.sale_url, note, r.price_kind)
     return TldState(tld, "PRIS", False, None, note=r.note)
 
 
 def tiebreak(w: Word, tm: TmResult) -> float:
-    """Départage seulement — pas un score de qualité. Plus court, fréquence
-    moyenne, racine non saturée."""
+    """Tie-break only, not a quality score. Favours shorter words, mid
+    frequency and roots that tech names have not worn out."""
     score = 100.0
     score -= 5 * max(0, len(w.word) - 6)
     if w.zipf is not None:
@@ -102,33 +102,33 @@ def decide(w: Word, tm: TmResult, domain_results: dict[str, DomainResult | None]
     budget = cfg["domains"].get("budget_total_usd")
     if budget and com_ok and ai_ok and com.cost is not None and ai.cost is not None \
             and com.cost + ai.cost > budget:
-        ai.acquirable, ai_ok = False, False          # le .com passe avant le .ai
-        budget_note = f" ; .com + .ai = {com.cost + ai.cost:,.0f} $ > budget total {budget:,.0f} $, .ai écarté"
+        ai.acquirable, ai_ok = False, False          # .com takes priority over .ai
+        budget_note = f"; .com + .ai = ${com.cost + ai.cost:,.0f} > total budget ${budget:,.0f}, .ai dropped"
     v.priority_domains = 1 if com_ok and ai_ok else 2 if com_ok else 3 if ai_ok else 4
     costs = [s.cost for s in v.domains.values() if s.acquirable]
     v.priority_cost = round(sum(costs), 2) if costs and all(c is not None for c in costs) else None
 
     if any(s.state == "INCONNU" for s in v.domains.values()):
-        v.decision, v.reason = "PENDING", "statut d'un domaine prioritaire inconnu"
+        v.decision, v.reason = "PENDING", "status of a priority domain is unknown"
         return v
 
     com_for_sale = bool(com and com.state == "EN_VENTE")
     if com_ok:
-        v.decision, v.reason = "GO", ".com acquérable" + (" et .ai aussi" if ai_ok else "")
+        v.decision, v.reason = "GO", ".com acquirable" + (" and .ai too" if ai_ok else "")
     elif com_for_sale:
         cap = (cfg["domains"].get("max_price_usd") or {}).get("com")
         if com.price_kind == "floor" and com.cost is not None and (cap is None or com.cost <= cap):
-            v.decision, v.reason = "GO_COND", f".com en vente, plancher {com.cost:,.0f} $ sous le plafond : prix à demander, à négocier".replace(",", " ")
+            v.decision, v.reason = "GO_COND", f".com for sale, floor ${com.cost:,.0f} under the cap: price on request, to negotiate"
         else:
-            v.decision, v.reason = "GO_COND", ".com en vente, prix inconnu ou au-dessus du plafond"
+            v.decision, v.reason = "GO_COND", ".com for sale, price unknown or above the cap"
     elif ai_ok:
-        v.decision, v.reason = "GO_COND", ".com pris, .ai acquérable"
+        v.decision, v.reason = "GO_COND", ".com taken, .ai acquirable"
     else:
-        v.decision, v.reason = "DROP", "ni .com ni .ai acquérables"
+        v.decision, v.reason = "DROP", "neither .com nor .ai acquirable"
 
     if w.distinctiveness == "descriptive" and v.decision in ("GO", "GO_COND"):
         v.decision = "WATCH"
-        v.reason += " ; plafonné à WATCH : mot descriptif"
+        v.reason += "; capped at WATCH: descriptive word"
     v.reason += budget_note
     return v
 

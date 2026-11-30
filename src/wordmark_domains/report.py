@@ -1,4 +1,4 @@
-"""Sorties d'un passage : report.md, ranking.csv, words.csv, results.json."""
+"""Outputs of a run: report.md, ranking.csv, words.csv, results.json."""
 
 from __future__ import annotations
 
@@ -13,8 +13,8 @@ from .decide import Verdict
 from .engine import Run
 
 
-STATE_LABEL = {"REGISTRABLE": "libre", "EN_VENTE": "en vente", "PRIS": "pris",
-               "INCONNU": "inconnu", "NON_VERIFIE": "—"}
+STATE_LABEL = {"REGISTRABLE": "free", "EN_VENTE": "for sale", "PRIS": "taken",
+               "INCONNU": "unknown", "NON_VERIFIE": "—"}
 
 
 def slugify(text: str) -> str:
@@ -29,7 +29,7 @@ def output_dir(run: Run, base: str | Path | None = None) -> Path:
 
 
 def money(x: float | None) -> str:
-    return "?" if x is None else f"{x:,.0f} $".replace(",", " ")
+    return "?" if x is None else f"${x:,.0f}"
 
 
 def dom_cell(v: Verdict, tld: str) -> str:
@@ -38,25 +38,25 @@ def dom_cell(v: Verdict, tld: str) -> str:
         return ""
     label = STATE_LABEL.get(s.state, s.state)
     if s.state == "REGISTRABLE":
-        return f"libre · {money(s.cost)}"
+        return f"free · {money(s.cost)}"
     if s.state == "EN_VENTE":
         venue = f" ({s.venue})" if s.venue else ""
         if s.price_kind == "floor":
-            return f"en vente{venue} · plancher {money(s.cost)} ✗"
-        return f"en vente{venue} · {money(s.cost)}" + ("" if s.acquirable else " ✗")
+            return f"for sale{venue} · floor {money(s.cost)} ✗"
+        return f"for sale{venue} · {money(s.cost)}" + ("" if s.acquirable else " ✗")
     return label
 
 
 LITE_DISCLAIMER = (
-    "> **Aucune marque n'a été vérifiée.** Un nom dont les domaines sont libres peut très "
-    "bien être déjà déposé comme marque. Avant d'investir, faire vérifier la shortlist "
-    "(bases INPI, EUIPO, USPTO) par un conseil en propriété industrielle. Rien ici ne dit "
-    "qu'un nom est « juridiquement disponible »."
+    "> **No trademark was checked.** A free domain says nothing about trademarks: a name "
+    "whose domains are free may already be registered as a trademark. Before you buy, "
+    "have a trademark attorney check the shortlist (INPI, EUIPO and USPTO databases). "
+    'Nothing here says that a name is "legally available".'
 )
 
 
 def is_lite(run: Run) -> bool:
-    """Toujours vrai dans wordmark-domains : aucune marque n'est vérifiée."""
+    """Always true in wordmark-domains: no trademark is checked."""
     return True
 
 
@@ -71,61 +71,61 @@ def markdown(run: Run, out: Path) -> str:
     caps = cfg["domains"].get("max_price_usd") or {}
     lite = is_lite(run)
 
-    title = f"# Domaines « {run.theme} » — {run.started_at[:10]}"
-    markets_line = "- Marques : **non vérifiées** (wordmark-domains ne vérifie aucune marque)"
-    sources = "DNS + RDAP (domaines), pages d'accueil (indice de vente), grille Porkbun (prix registre)"
+    title = f'# Domains for "{run.theme}" — {run.started_at[:10]}'
+    markets_line = "- Trademarks: **not checked** (wordmark-domains does not check trademarks)"
+    sources = "DNS + RDAP (domains), home pages (for-sale signals), Porkbun price list (registry prices)"
     legend = ""
     lines = [title, "", LITE_DISCLAIMER, "",
-             "## Paramètres", "",
+             "## Parameters", "",
              markets_line,
-             f"- Domaines prioritaires : {', '.join('.' + t for t in pri)} — plafond marché secondaire : "
+             f"- Priority TLDs: {', '.join('.' + t for t in pri)} — aftermarket price cap: "
              + ", ".join(f".{t} {money(caps.get(t))}" for t in pri),
-             f"- Produit (test de descriptivité) : {cfg.get('project', {}).get('field') or 'non précisé'}",
-             f"- Mots : {len(run.words)} reçus, {len(kept)} passés au crible, {len(rejected)} filtrés"
+             f"- Product (descriptiveness test): {cfg.get('project', {}).get('field') or 'not specified'}",
+             f"- Words: {len(run.words)} received, {len(kept)} screened, {len(rejected)} filtered out"
              + ("" if (cfg.get("names") or {}).get("filters", True) else
-                " (filtres de mots désactivés : seuls les caractères invalides et les doublons sont écartés)"),
-             f"- Sources : {sources}",
-             f"- {run.net_calls} requêtes réseau, {run.cache_hits} réponses du cache, {run.duration_s} s",
+                " (word filters off: only invalid characters and duplicates are dropped)"),
+             f"- Sources: {sources}",
+             f"- {run.net_calls} network requests, {run.cache_hits} cache hits, {run.duration_s} s",
              "", legend +
-             "« ✗ » : en vente mais prix inconnu, au-dessus du plafond, ou simple plancher "
-             "(offre minimale du vendeur sur un lander « demande de prix » : pas un prix d'achat).", "",
-             "## Classement", ""]
+             '"✗": for sale, but the price is unknown, above the cap, or only a floor '
+             "(the seller's minimum offer on a \"make an offer\" lander, never a purchase price).", "",
+             "## Ranking", ""]
     if ranked:
-        head = ["#", "Mot", "Nature", "Décision"] + \
-               [f".{t}" for t in pri] + ["Coût prioritaire", "Raison"]
+        head = ["#", "Word", "Part of speech", "Decision"] + \
+               [f".{t}" for t in pri] + ["Priority cost", "Reason"]
         lines += ["| " + " | ".join(head) + " |", "|" + "---|" * len(head)]
         for v in ranked:
             row = [str(v.rank), f"**{v.word}**", v.pos, v.decision] + \
                   [dom_cell(v, t) for t in pri] + [money(v.priority_cost), v.reason]
             lines.append("| " + " | ".join(row) + " |")
     else:
-        lines.append("Aucun mot classé GO, GO_COND ou WATCH.")
+        lines.append("No word ranked GO, GO_COND or WATCH.")
 
-    lines += ["", "## Écartés", ""]
-    lines += [f"- **{v.word}** — {v.reason}" for v in drops] or ["Aucun."]
+    lines += ["", "## Dropped", ""]
+    lines += [f"- **{v.word}** — {v.reason}" for v in drops] or ["None."]
     if pending:
-        lines += ["", "## En attente (données incomplètes, relancer plus tard)", ""]
+        lines += ["", "## Pending (incomplete data, run again later)", ""]
         lines += [f"- **{v.word}** — {v.reason}" for v in pending]
-    lines += ["", "## Filtrés avant screening (aucune requête dépensée)", ""]
-    lines += [f"- {w.word} — {w.rejected}" for w in rejected] or ["Aucun."]
-    tm_bullets = ["- **Marques** : **non vérifiées**. Faire vérifier la shortlist (INPI, EUIPO, "
-                  "tmsearch.uspto.gov) par un conseil avant d'acheter un domaine."]
-    lines += ["", "## À vérifier avant d'investir", "", *tm_bullets,
-              "- **Domaines en vente** : un prix affiché n'est pas garanti. Passer par un service "
-              "d'entiercement (escrow) et vérifier le titulaire en RDAP.",
-              "- **Domaines libres** : prix registre standard ; un tarif premium reste possible "
-              "(à voir chez le registrar). Le .ai se prend pour deux ans minimum.",
-              "- **Descriptivité** : "
-              + ("estimée par l'IA ou l'heuristique, à faire confirmer."
+    lines += ["", "## Filtered out before screening (no request spent)", ""]
+    lines += [f"- {w.word} — {w.rejected}" for w in rejected] or ["None."]
+    tm_bullets = ["- **Trademarks**: **not checked**. Have a trademark attorney check the shortlist "
+                  "(INPI, EUIPO, tmsearch.uspto.gov) before you buy a domain."]
+    lines += ["", "## Check before you invest", "", *tm_bullets,
+              "- **Domains for sale**: a listed price is not guaranteed. Use an escrow service "
+              "and check the owner in RDAP.",
+              "- **Free domains**: standard registry price; a premium price is still possible "
+              "(check with the registrar). A .ai domain is registered for two years minimum.",
+              "- **Descriptiveness**: "
+              + ("estimated by AI or by a heuristic; get it confirmed."
                  if cfg.get("project", {}).get("field") else
-                 "non testée (aucun produit précisé) ; seuls les adjectifs élogieux sont repérés."),
-              "", f"Fichiers : `{out}`"]
+                 "not tested (no product given); only laudatory adjectives are flagged."),
+              "", f"Files: `{out}`"]
     return "\n".join(lines) + "\n"
 
 
 def write_dashboard(runs: list[str | Path], out: str | Path, **kw) -> Path | None:
-    """Interface HTML autonome (module dashboard, une seule page, sans serveur).
-    None si le module n'est pas encore installé dans cette version du paquet."""
+    """Standalone HTML dashboard (dashboard module, one page, no server).
+    None if this version of the package does not ship the module yet."""
     try:
         from . import dashboard
     except ImportError:

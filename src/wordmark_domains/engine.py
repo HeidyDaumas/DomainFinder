@@ -1,10 +1,10 @@
-"""Orchestration : filtres de mots → domaines → décision → classement.
+"""Orchestration: word filters → domains → decision → ranking.
 
-Version lite : aucune marque n'est vérifiée. Chaque mot porte un verdict
-marques `NON_VERIFIE` ; seuls les domaines prioritaires et leurs prix
-décident. `names.filters: false` (option `--no-filter`) désactive les filtres
-de mots : tout mot reçu est alors vérifié, sauf ceux qu'on ne peut pas écrire
-comme nom de domaine, et les doublons.
+Lite version: no trademark is checked. Each word carries the trademark
+verdict `NON_VERIFIE`; only the priority domains and their prices decide.
+`names.filters: false` (option `--no-filter`) turns the word filters off:
+every word received is then checked, except words that cannot be written as
+a domain name, and duplicates.
 """
 
 from __future__ import annotations
@@ -43,7 +43,7 @@ def make_net(cfg: dict, *, use_cache: bool = True) -> Net:
 
 
 def not_checked(word: str) -> TmResult:
-    """Aucune requête de marque : verdict explicitement « non vérifié »."""
+    """No trademark request: the verdict says "not checked" explicitly."""
     return TmResult(word=word, verdict="NON_VERIFIE")
 
 
@@ -55,9 +55,9 @@ _LABEL = re.compile(r"[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?")
 
 
 def technical_only(word_list: list[W.Word]) -> list[W.Word]:
-    """Sans filtres de mots : on ne retire que ce qui ne peut pas être un nom de
-    domaine (caractères hors a-z, 0-9, tiret) et les doublons. La fréquence
-    Zipf est calculée pour information, jamais pour écarter."""
+    """Without word filters: only remove what cannot be a domain name
+    (characters other than a-z, 0-9 and hyphen) and duplicates. The Zipf
+    frequency is computed for information, never to drop a word."""
     from wordfreq import zipf_frequency
 
     seen: set[str] = set()
@@ -65,9 +65,9 @@ def technical_only(word_list: list[W.Word]) -> list[W.Word]:
         w.word = (w.word or "").strip().lower()
         w.rejected = None
         if not _LABEL.fullmatch(w.word):
-            w.rejected = "pas utilisable comme nom de domaine (caractères)"
+            w.rejected = "not usable as a domain name (characters)"
         elif w.word in seen:
-            w.rejected = "doublon"
+            w.rejected = "duplicate"
         else:
             seen.add(w.word)
             w.zipf = round(zipf_frequency(w.word, "en"), 2)
@@ -93,7 +93,7 @@ def screen(word_list: list[W.Word], cfg: dict, theme: str = "", *, net: Net | No
               cfg=cfg, words=prepare_words(word_list, cfg, use_zipf=use_zipf))
     todo = W.kept(run.words)
     doms = Domains(net, cfg)
-    doms.grid()                         # grille de prix et bootstrap RDAP : une fois, avant les threads
+    doms.grid()                         # price list and RDAP bootstrap: once, before the threads
     doms.rdap_base("com")
 
     with ThreadPoolExecutor(max_workers=max(1, workers)) as pool:

@@ -1,16 +1,18 @@
-"""Prix du marché secondaire : pages de vente derrière Akamai ou Cloudflare.
+"""Aftermarket prices: sale pages behind Akamai or Cloudflare.
 
-Afternic/GoDaddy (forsale.godaddy.com) et Atom refusent les clients HTTP
-ordinaires (403, même Chrome headless) mais acceptent une empreinte TLS de
-navigateur : on passe par `curl_cffi` quand il est installé. Sans lui, le prix
-reste inconnu — jamais deviné.
+Afternic/GoDaddy (forsale.godaddy.com) and Atom refuse ordinary HTTP clients
+(403, even headless Chrome) but accept a browser TLS fingerprint, so we go
+through `curl_cffi` when it is installed. A Chrome fingerprint works around
+their anti-bot protection, so domains.py only uses it with the user's consent
+(domains.aftermarket.browser_fetch). Without curl_cffi the price stays
+unknown. It is never guessed.
 
-Afternic : le HTML embarque le JSON du lander. Si `domainData.buyNowEnabled`,
-`buyNowPrice` est le prix « acheter maintenant » ; sinon `minPrice` est le
-prix affiché (gabarit « demande de prix » : prix minimal que le vendeur
-accepte de montrer). `landerSettings.goValue.price` est l'estimation GoDaddy
-(GoValue) en micro-dollars : un repère, pas un prix de vente.
-Atom et Spaceship publient le prix en JSON-LD, lu par `domains.extract_price`.
+Afternic: the HTML embeds the lander JSON. If `domainData.buyNowEnabled`,
+`buyNowPrice` is the "buy now" price. Otherwise `minPrice` is the price shown
+(price-request template: the lowest price the seller agrees to show).
+`landerSettings.goValue.price` is the GoDaddy estimate (GoValue) in
+micro-dollars: a reference point, not a sale price.
+Atom and Spaceship publish the price as JSON-LD, read by `domains.extract_price`.
 """
 
 from __future__ import annotations
@@ -25,7 +27,7 @@ AFTERNIC_HOST = "forsale.godaddy.com"
 ATOM_HOST = "www.atom.com"
 HEADERS = {"Accept-Language": "en-US,en;q=0.9"}
 MIN_INTERVAL_S = 1.0
-MIN_INTERVAL_BY_HOST = {ATOM_HOST: 3.0}      # Atom répond 429 au-delà d'environ une requête toutes les 3 s
+MIN_INTERVAL_BY_HOST = {ATOM_HOST: 3.0}      # Atom answers 429 above roughly one request every 3 s
 
 _DOMAIN_DATA = re.compile(r'"domainData":\s*\{')
 _SPACESHIP_MIN_OFFER = re.compile(r"minOfferPrice:\s*parseFloat\('(\d+(?:\.\d+)?)'\)")
@@ -46,7 +48,7 @@ def available() -> bool:
 
 
 def sale_page_url(domain: str, venue: str | None, fallback: str | None) -> str | None:
-    """URL canonique de la page de vente d'après la place de marché repérée."""
+    """Canonical URL of the sale page, based on the marketplace detected."""
     if venue == "godaddy-afternic":
         return f"https://{AFTERNIC_HOST}/forsale/{domain}?locale=en-US"
     if venue == "atom":
@@ -55,11 +57,11 @@ def sale_page_url(domain: str, venue: str | None, fallback: str | None) -> str |
 
 
 def fetch(net: Net, url: str, *, ttl: float | None = None) -> Response:
-    """Page de vente relue avec une empreinte de navigateur (Net.request_browser).
-    Un réseau sans cette capacité (tests) renvoie une erreur, jamais un 200."""
+    """Re-read a sale page with a browser fingerprint (Net.request_browser).
+    A Net without that capability (tests) returns an error, never a 200."""
     browser = getattr(net, "request_browser", None)
     if browser is None:
-        return Response(status=None, url=url, error="relecture navigateur indisponible")
+        return Response(status=None, url=url, error="browser fetch unavailable")
     host = url.split("/")[2] if "//" in url else ""
     return browser(url, ttl=ttl, min_interval=MIN_INTERVAL_BY_HOST.get(host, MIN_INTERVAL_S))
 
@@ -69,14 +71,14 @@ class Quote:
     price: float | None            # USD
     kind: str | None               # buy_now | min_price
     currency: str = "USD"
-    appraisal: float | None = None  # GoValue, USD — repère seulement
+    appraisal: float | None = None  # GoValue, USD: a reference point only
     template: str | None = None
     note: str | None = None
 
 
 def _balanced_object(text: str, start: int) -> str | None:
-    """Objet JSON commençant à l'accolade `start`, accolades imbriquées et
-    chaînes échappées comprises. None si l'objet n'est pas fermé."""
+    """JSON object starting at the brace at `start`, nested braces and
+    escaped strings included. None if the object is not closed."""
     depth, in_str, esc = 0, False, False
     for i in range(start, len(text)):
         c = text[i]
@@ -100,8 +102,8 @@ def _balanced_object(text: str, start: int) -> str | None:
 
 
 def parse_afternic(html: str) -> Quote | None:
-    """Prix lu dans le JSON embarqué d'un lander Afternic/GoDaddy. None si la
-    page n'est pas un lander Afternic."""
+    """Price read from the embedded JSON of an Afternic/GoDaddy lander. None
+    if the page is not an Afternic lander."""
     m = _DOMAIN_DATA.search(html)
     if not m:
         return None
@@ -120,28 +122,28 @@ def parse_afternic(html: str) -> Quote | None:
     buy_now = float(data.get("buyNowPrice") or 0)
     min_price = float(data.get("minPrice") or 0)
     if data.get("buyNowEnabled") and buy_now > 0:
-        price, kind, label = buy_now, "buy_now", "prix « acheter maintenant » Afternic"
+        price, kind, label = buy_now, "buy_now", 'Afternic "buy now" price'
     elif min_price > 0:
-        price, kind, label = min_price, "min_price", "prix affiché Afternic (minPrice, demande de prix)"
+        price, kind, label = min_price, "min_price", "Afternic displayed price (minPrice, price request)"
     else:
-        price, kind, label = None, None, "lander Afternic sans prix public (offre libre)"
+        price, kind, label = None, None, "Afternic lander with no public price (open offer)"
     note = label
     if appraisal is not None:
-        note += f" ; estimation GoValue {appraisal:,.0f} $".replace(",", " ")
+        note += f"; GoValue estimate ${appraisal:,.0f}"
     if currency != "USD":
-        note += f" ; devise affichée {currency}"
+        note += f"; displayed currency {currency}"
     return Quote(price=price, kind=kind, currency=currency, appraisal=appraisal,
                  template=template, note=note)
 
 
 def extract_secondary(html: str) -> tuple[float | None, str | None]:
-    """Prix lu sur une page de vente qui n'a ni JSON-LD ni « Buy now … $X » en
-    texte continu (cf. domains.extract_price). Renvoie (prix USD, nature) :
-    - « Buy now » suivi du prix dans des balises séparées (asdf.ai) → listing ;
-    - Spaceship en mode « make an offer » : `minOfferPrice` → floor, offre
-      minimale du vendeur, pas un prix d'achat ;
-    - balise Open Graph `og:price:amount` → listing (dernier recours : parfois
-      périmée par rapport au prix affiché).
+    """Price read from a sale page that has neither JSON-LD nor "Buy now … $X"
+    in running text (see domains.extract_price). Returns (USD price, kind):
+    - "Buy now" followed by the price in separate tags (asdf.ai) → listing;
+    - Spaceship in "make an offer" mode: `minOfferPrice` → floor, the seller's
+      minimum offer, not a purchase price;
+    - Open Graph tag `og:price:amount` → listing (last resort: sometimes
+      stale compared with the price shown).
     """
     text = _TAGS.sub(" ", html)
     if m := _BUY_NOW_TEXT.search(text):

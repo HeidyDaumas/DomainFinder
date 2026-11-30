@@ -1,64 +1,61 @@
-# Onboarding : première utilisation
+# Onboarding: first use
 
-But : en deux ou trois minutes, savoir ce que l'utilisateur veut vérifier et
-avec quelles sources, l'enregistrer une fois pour toutes, puis reprendre sa
-demande. Tout est enregistré dans `~/.config/wordmark-domains/` et vaut pour
-toutes les sessions (Claude Code, Codex, serveur MCP de ChatGPT).
+Goal: in two or three minutes, learn what the user wants checked and with
+which sources, save it once and for all, then resume their request.
+Everything is saved in `~/.config/wordmark-domains/` and applies to every
+session (Claude Code, Codex, the MCP server used by ChatGPT).
 
-## Quand le faire
+## When to run it
 
-- `wordmark-domains setup --json` rend `"onboarded": false` : première utilisation ;
-- ou l'utilisateur demande de reconfigurer (« ajoute ma clé Dynadot »,
-  « change mon budget »). Pour un seul réglage, saute directement à l'étape
-  concernée (4 ou 5), sans refaire tout le questionnaire.
+- `wordmark-domains setup --json` returns `"onboarded": false`: first use;
+- or the user asks to reconfigure ("add my Dynadot key", "change my
+  budget"). For a single setting, go straight to the matching step (4 or 5)
+  without running the whole questionnaire again.
 
-Ne refais pas l'onboarding à chaque demande.
+Do not run the onboarding on every request.
 
-## 1. Lire l'état
+## 1. Read the status
 
 ```bash
-wordmark-domains setup --json        # sans terminal : outil MCP setup_status
+wordmark-domains setup --json        # no terminal: MCP tool setup_status
 ```
 
-Commande absente : l'outil n'est pas installé. Dis à l'utilisateur de lancer
-`./install.sh` à la racine du dépôt wordmark-domains, puis arrête-toi.
+Command missing: the tool is not installed. Tell the user to run
+`./install.sh` at the root of the wordmark-domains repository, then stop.
 
-À regarder : `api_keys.*.set` (clés déjà là), `browser_fetch.consent`
-(`null` = jamais demandé), `preferences` (réglages actuels).
+Look at: `api_keys.*.set` (keys already there), `browser_fetch.consent`
+(`null` = never asked), `preferences` (current settings).
 
-## 2. Expliquer en trois phrases
+## 2. Explain in three sentences
 
-- Tout marche **sans aucune clé** : disponibilité des domaines (DNS, RDAP),
-  détection des domaines en vente, prix du registre (grille Porkbun).
-- Deux clés **facultatives** rendent les prix plus sûrs : Dynadot (prix
-  registre exact, premium compris, d'un domaine libre) et GoDaddy
-  (confirmation officielle d'une vente, prix « acheter maintenant » des
-  annonces Afternic).
-- Aucune clé ne donne le prix d'une annonce « faire une offre » : il reste à
-  demander au vendeur.
+- Everything works **without any key**: domain availability (DNS, RDAP),
+  detection of domains for sale, registry prices (Porkbun price list).
+- Two **optional** keys make prices more reliable: Dynadot (exact registry
+  price, premium included, for a free domain) and GoDaddy (official
+  confirmation of a sale, "buy now" price of Afternic listings).
+- No key gives the price of a "make an offer" listing: it has to be asked
+  from the seller.
 
-## 3. Poser les questions, en une seule fois
+## 3. Ask the questions, all at once
 
-Utilise l'outil de questions à choix s'il existe (AskUserQuestion dans Claude
-Code), sinon un seul message numéroté. Propose les défauts en premier.
+Use the multiple-choice question tool if there is one (AskUserQuestion in
+Claude Code), otherwise a single numbered message. Offer the defaults first.
 
-1. **Extensions** : .com et .ai (défaut), .com seul, ou une autre liste.
-2. **Budget** : plafond par domaine en vente (défaut 5 000 $) ; budget total
-   pour .com + .ai ensemble (aucun par défaut).
-3. **Pages de vente protégées** (Afternic/GoDaddy, Atom) : ces sites bloquent
-   les robots. L'outil peut lire leur prix en se présentant comme le
-   navigateur Chrome. Cela contourne leur protection anti-robot et peut aller
-   contre leurs conditions d'utilisation. Accepter, ou refuser : leurs prix
-   restent alors « ? ».
-4. **Clés d'API à configurer maintenant** : aucune, Dynadot, GoDaddy, ou les
-   deux. Ne propose pas une clé déjà définie.
+1. **Extensions**: .com and .ai (default), .com only, or another list.
+2. **Budget**: cap per domain for sale (default $5,000); total budget for
+   .com + .ai together (none by default).
+3. **Protected sale pages** (Afternic/GoDaddy, Atom): these sites block
+   bots. The tool can read their price by presenting itself as the Chrome
+   browser. This works around their anti-bot protection and may go against
+   their terms of use. Accept, or refuse: their prices then stay "?".
+4. **API keys to set up now**: none, Dynadot, GoDaddy, or both. Do not offer
+   a key that is already set.
+5. **Product**, in one sentence (optional): used to drop words that describe
+   it.
 
-5. **Produit**, en une phrase (facultatif) : sert à écarter les mots qui le
-   décrivent.
+## 4. Save the preferences
 
-## 4. Enregistrer les préférences
-
-Une seule commande, valeurs en YAML :
+One command, values in YAML:
 
 ```bash
 wordmark-domains setup set 'domains.priority=[com, ai]' \
@@ -66,62 +63,61 @@ wordmark-domains setup set 'domains.priority=[com, ai]' \
   domains.budget_total_usd=null domains.aftermarket.browser_fetch=false
 ```
 
-Produit, si l'utilisateur en a donné un : `'project.field=logiciel de …'`.
+Product, if the user gave one: `'project.field=software that …'`.
 
-Enregistre toujours `domains.aftermarket.browser_fetch` (true ou false) :
-c'est le consentement de l'utilisateur, il ne doit pas être redemandé.
+Always save `domains.aftermarket.browser_fetch` (true or false): it is the
+user's consent and must not be asked again.
 
-## 5. Les clés d'API
+## 5. API keys
 
-Pour chaque clé choisie, donne les étapes, puis la façon de l'enregistrer.
+For each key chosen, give the steps, then how to save it.
 
-- **GoDaddy** (5 minutes) : https://developer.godaddy.com/en/personal-access-token,
-  se connecter, créer un jeton (il commence par `gd_pat_`).
-- **Dynadot** (15 minutes, dont 10 d'attente) : compte dynadot.com, menu
-  Tools → API ; déverrouiller l'accès API ; autoriser l'adresse IP que donne
-  `wordmark-domains setup --ip` ; copier la Production Key.
+- **GoDaddy** (5 minutes): https://developer.godaddy.com/en/personal-access-token,
+  sign in, create a token (it starts with `gd_pat_`).
+- **Dynadot** (15 minutes, 10 of them waiting): dynadot.com account, menu
+  Tools → API; unlock API access; allow the IP address shown by
+  `wordmark-domains setup --ip`; copy the Production Key.
 
-Détails, erreurs fréquentes et limites de débit :
-`references/api-keys.md`.
+Details, common errors and rate limits: `references/api-keys.md`.
 
-**La clé ne doit pas passer par la conversation.** Demande à l'utilisateur de
-taper, dans son propre terminal :
+**The key must not go through the conversation.** Ask the user to type, in
+their own terminal:
 
 ```bash
-wordmark-domains setup key DYNADOT_API_KEY     # saisie masquée, écrite dans ~/.config/wordmark-domains/.env
+wordmark-domains setup key DYNADOT_API_KEY     # hidden input, written to ~/.config/wordmark-domains/.env
 ```
 
-S'il colle quand même la clé dans la conversation, enregistre-la sans la
-répéter (`printf '%s\n' '<clé>' | wordmark-domains setup key NOM`). Rappelle-lui
-ensuite de la régénérer une fois le travail fini, puisqu'elle figure
-désormais dans l'historique. N'écris jamais une clé ailleurs que dans ce
-`.env` : ni rapport, ni CSV, ni mémoire.
+If they paste the key in the conversation anyway, save it without repeating
+it (`printf '%s\n' '<key>' | wordmark-domains setup key NAME`). Then remind
+them to regenerate it once the work is done, since it is now in the history.
+Never write a key anywhere but that `.env`: no report, no CSV, no memory, and
+never inside a project folder (the tool refuses a folder inside a git
+repository).
 
-Vérifie ensuite :
+Then check:
 
 ```bash
 wordmark-domains apis
 ```
 
-`OK` : la source marche. `ABSENT` : pas de clé. `KO` : la raison est affichée.
-Dynadot dit « invalid key » pendant les 10 minutes de propagation, ou si l'IP
-n'est pas autorisée. Dans ce cas, continue sans et propose de revérifier plus
-tard.
+`OK`: the source works. `ABSENT`: no key. `KO`: the reason is shown. Dynadot
+says "invalid key" during the 10-minute propagation, or when the IP is not
+allowed. In that case carry on without it and offer to check again later.
 
-## 6. Terminer
+## 6. Finish
 
 ```bash
 wordmark-domains setup done
 ```
 
-Résume en trois lignes : extensions et budget, sources de prix actives,
-choix sur les pages protégées. Reprends ensuite la demande de départ. S'il
-n'y avait pas encore de thème, demande-le.
+Sum up in three lines: extensions and budget, active price sources, choice
+on protected pages. Then resume the original request. If there was no theme
+yet, ask for it.
 
-## Sans terminal (ChatGPT, outils MCP)
+## Without a terminal (ChatGPT, MCP tools)
 
-`setup_status` donne l'état de la machine qui fait tourner le serveur. Les
-préférences passent en paramètres des outils (`tlds`, `max_price_usd`,
-`budget_total_usd`). Les clés et le consentement se règlent sur cette
-machine, avec les commandes ci-dessus, puis il faut redémarrer le serveur.
-Ne demande jamais une clé d'API dans ChatGPT.
+`setup_status` gives the status of the machine running the server.
+Preferences are passed as tool parameters (`tlds`, `max_price_usd`,
+`budget_total_usd`). Keys and consent are set on that machine with the
+commands above, then the server must be restarted. Never ask for an API key
+in ChatGPT.

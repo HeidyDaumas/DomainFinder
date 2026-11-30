@@ -37,7 +37,7 @@ def test_total_budget_keeps_com_drops_ai(cfg):
     doms = {"com": dom("com", available=0, for_sale=1, price=3500), "ai": dom("ai", available=0, for_sale=1, price=900)}
     v = decide(word(), tm(), doms, cfg)
     assert v.decision == "GO" and v.priority_domains == 2 and v.priority_cost == 3500
-    assert "budget total" in v.reason
+    assert "total budget" in v.reason
 
 
 def test_descriptive_is_capped_at_watch(cfg):
@@ -68,19 +68,19 @@ def test_filters(cfg):
     by = {}
     for w in ws:
         by.setdefault(w.word, []).append(w)
-    assert by["anvil"][0].rejected is None and by["anvil"][1].rejected == "doublon"
-    assert by["x-ray"][0].rejected and by["cat"][0].rejected          # caractères, longueur
-    assert by["swift"][0].distinctiveness == "descriptive"            # élogieux
-    assert "Zipf" in by["smart"][0].rejected                          # trop fréquent
-    assert by["gestures"][0].distinctiveness == "descriptive"         # mot-clé du produit
-    assert "nature" in by["quickly"][0].rejected
+    assert by["anvil"][0].rejected is None and by["anvil"][1].rejected == "duplicate"
+    assert by["x-ray"][0].rejected and by["cat"][0].rejected          # characters, length
+    assert by["swift"][0].distinctiveness == "descriptive"            # laudatory
+    assert "Zipf" in by["smart"][0].rejected                          # too frequent
+    assert by["gestures"][0].distinctiveness == "descriptive"         # product keyword
+    assert "part of speech" in by["quickly"][0].rejected
     assert by["anvil"][0].zipf is not None
 
 
 def test_parse_text_and_pos_aliases(tmp_path):
-    p = tmp_path / "mots.txt"
-    p.write_text("# thème forge\nanvil\ntemper\n", encoding="utf-8")
+    p = tmp_path / "words.txt"
+    p.write_text("# forge theme\nanvil\ntemper\n", encoding="utf-8")
     assert [w.word for w in W.parse(p)] == ["anvil", "temper"]
-    c = tmp_path / "mots.csv"
+    c = tmp_path / "words.csv"
     c.write_text("word,pos\nforge,n/v\nmolten,adj\n", encoding="utf-8")
     assert [w.pos for w in W.parse(c)] == ["noun,verb", "adjective"]

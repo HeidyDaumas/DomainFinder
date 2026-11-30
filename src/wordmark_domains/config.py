@@ -1,7 +1,7 @@
-"""Chargement de la configuration, dans cet ordre (le dernier gagne) :
-défauts du paquet → préférences de l'onboarding (~/.config/wordmark-domains/config.yaml)
-→ fichier --config → options de la ligne de commande. Les clés d'API du
-dossier utilisateur (.env) sont chargées au passage, sans écraser l'environnement."""
+"""Configuration loading, in this order (the last one wins):
+package defaults → onboarding preferences (~/.config/wordmark-domains/config.yaml)
+→ --config file → command-line options. API keys from the user folder (.env)
+are loaded along the way, without overriding the environment."""
 
 from __future__ import annotations
 
@@ -29,7 +29,7 @@ def defaults() -> dict:
 
 
 def _normalize(raw: dict) -> dict:
-    """Noms de clés de classement acceptés sous leur ancienne forme."""
+    """Ranking key names are also accepted under their old names."""
     ranking = raw.get("ranking") or {}
     if "order" in ranking:
         alias = {"final_score": "tiebreak_score", "en_common_noun": "en_common_word"}
@@ -38,7 +38,7 @@ def _normalize(raw: dict) -> dict:
 
 
 def load(path: str | Path | None = None, **overrides: Any) -> dict:
-    """Configuration effective. `overrides` : clés pointées, ex. {"domains.priority": ["com"]}."""
+    """Effective configuration. `overrides`: dotted keys, e.g. {"domains.priority": ["com"]}."""
     from . import setup
 
     setup.load_user_env()

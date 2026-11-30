@@ -1,5 +1,5 @@
-"""`wordmark-domains apis` : quelles sources de prix sont actives, et pourquoi
-une clé ne marche pas. Chaque test coûte une requête au plus."""
+"""`wordmark-domains apis`: which price sources are active, and why a key
+does not work. Each test costs one request at most."""
 
 from __future__ import annotations
 
@@ -28,47 +28,49 @@ def run(net: Net) -> list[Check]:
 
     try:
         import curl_cffi  # noqa: F401
-        out.append(Check("Pages de vente (curl_cffi)", "OK",
-                         "Afternic/GoDaddy, Atom, Spaceship, asdf.ai relus avec une empreinte de navigateur"))
+        out.append(Check("Sale pages (curl_cffi)", "OK",
+                         "Afternic/GoDaddy, Atom, Spaceship, asdf.ai read with a browser fingerprint"))
     except ImportError:
-        out.append(Check("Pages de vente (curl_cffi)", "KO",
-                         "curl_cffi absent : prix de revente non lus (uv tool install --editable . --force)"))
+        out.append(Check("Sale pages (curl_cffi)", "KO",
+                         "curl_cffi missing: resale prices not read (uv tool install --editable . --force)"))
 
     resp = net.request("https://api.porkbun.com/api/json/v3/pricing/get", method="POST", json_body={},
                        ttl=86400, cache_statuses=(200,))
-    out.append(Check("Grille Porkbun (sans clé)", "OK" if resp.status == 200 else "KO",
-                     "prix registre par extension" if resp.status == 200 else (resp.error or f"HTTP {resp.status}")))
+    out.append(Check("Porkbun price list (no key)", "OK" if resp.status == 200 else "KO",
+                     "registry price per TLD" if resp.status == 200 else (resp.error or f"HTTP {resp.status}")))
 
     if not godaddy.token():
         out.append(Check("GoDaddy v3 (GODADDY_PAT)", "ABSENT",
-                         "Personal Access Token : https://developer.godaddy.com/en/personal-access-token"))
+                         "Personal Access Token: https://developer.godaddy.com/en/personal-access-token"))
     else:
         a = godaddy.check(net, _probe_domain())
         if a is None or a.error:
-            out.append(Check("GoDaddy v3 (GODADDY_PAT)", "KO", (a.error if a else "aucune réponse")
-                             + (" — régénérer le jeton sur developer.godaddy.com" if a and "jeton" in (a.error or "") else "")))
+            # godaddy.check reports a refused token as "... (HTTP 401) ..." or "... (HTTP 403) ..."
+            refused = a is not None and any(f"HTTP {code}" in (a.error or "") for code in (401, 403))
+            out.append(Check("GoDaddy v3 (GODADDY_PAT)", "KO", (a.error if a else "no response")
+                             + (" — regenerate the token on developer.godaddy.com" if refused else "")))
         else:
             out.append(Check("GoDaddy v3 (GODADDY_PAT)", "OK",
-                             f"libre={a.available} inventaire={a.inventory} prix={a.price_year1} {a.currency or ''} "
-                             "— confirme libre/pris/PREMIUM, aucun prix de revente"))
+                             f"available={a.available} inventory={a.inventory} price={a.price_year1} {a.currency or ''} "
+                             "— confirms free/taken/PREMIUM, no resale price"))
 
     if not dynadot.key():
         out.append(Check("Dynadot v3 (DYNADOT_API_KEY)", "ABSENT",
-                         "compte Dynadot → Tools → API : déverrouiller, autoriser votre IP, copier la Production Key"))
+                         "Dynadot account → Tools → API: unlock API access, allow your IP, copy the Production Key"))
     else:
         d = dynadot.search(net, _probe_domain())
         if d is None or d.error:
-            err = d.error if d else "aucune réponse"
-            hint = (" — « invalid key » = compte non déverrouillé pour l'API, IP non autorisée "
-                    "(Tools → API → IP address), ou propagation en cours (10 min)") if "invalid key" in (err or "") else ""
+            err = d.error if d else "no response"
+            hint = (' — "invalid key" means the account is not unlocked for the API, the IP is not allowed '
+                    "(Tools → API → IP address), or the change is still propagating (10 min)") if "invalid key" in (err or "") else ""
             out.append(Check("Dynadot v3 (DYNADOT_API_KEY)", "KO", err + hint))
         else:
             out.append(Check("Dynadot v3 (DYNADOT_API_KEY)", "OK",
-                             f"libre={d.available} prix={d.price} {d.currency or ''} renouvellement={d.renewal} "
-                             "— prix registre exact et premium ; aucun prix de revente"))
+                             f"available={d.available} price={d.price} {d.currency or ''} renewal={d.renewal} "
+                             "— exact registry and premium price; no resale price"))
 
     if os.environ.get("TLDSPY_API_KEY"):
-        out.append(Check("TLDSpy (TLDSPY_API_KEY)", "ABSENT", "clé présente mais intégration non écrite (grille multi-registrars)"))
+        out.append(Check("TLDSpy (TLDSPY_API_KEY)", "ABSENT", "key set, but the integration is not written yet (multi-registrar price list)"))
     return out
 
 

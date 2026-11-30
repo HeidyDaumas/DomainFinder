@@ -9,11 +9,11 @@ def _run(tmp_path, name="forge-x"):
     (run / "results.json").write_text(json.dumps({
         "theme": "forge", "config": {"domains": {"priority": ["com", "ai"], "max_price_usd": {"com": 5000, "ai": 5000}, "budget_total_usd": 8000}},
         "verdicts": [{
-            "word": "anvil", "pos": "noun", "gloss": "enclume", "zipf": 3.0, "distinctiveness": "arbitrary", "distinctiveness_reason": "",
+            "word": "anvil", "pos": "noun", "gloss": "anvil", "zipf": 3.0, "distinctiveness": "arbitrary", "distinctiveness_reason": "",
             "tm_verdict": "NON_VERIFIE", "tm_markets": {}, "tm_conflicts": [], "decision": "PENDING", "reason": "lite",
             "domains": {"com": {"tld": "com", "state": "EN_VENTE", "acquirable": True, "cost": 2500.0, "venue": "godaddy-afternic",
                                 "url": "https://forsale.godaddy.com/forsale/anvil.com", "note": None, "price_kind": "buy_now"},
-                        "ai": {"tld": "ai", "state": "REGISTRABLE", "acquirable": True, "cost": 165.4, "venue": "registre", "url": None, "note": None, "price_kind": "registry"}},
+                        "ai": {"tld": "ai", "state": "REGISTRABLE", "acquirable": True, "cost": 165.4, "venue": "registry", "url": None, "note": None, "price_kind": "registry"}},
         }],
         "filtered": [],
     }), encoding="utf-8")

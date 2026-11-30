@@ -1,18 +1,18 @@
-"""Tableau de bord autonome (un fichier HTML, interface en anglais) pour
-visualiser, filtrer et classer les candidats d'un ou plusieurs passages selon
-des scores pondérables : appeal, meaning, SEO, my rating (les prix sont affichés
-et filtrables, jamais notés ; aucune marque n'est vérifiée).
+"""Standalone dashboard (one HTML file, English interface) to view, filter
+and rank the candidates of one or more runs with weighted scores: appeal,
+meaning, SEO, my rating. Prices are shown and can be filtered, but they are
+never scored. No trademark is checked.
 
     from wordmark_domains import dashboard
     dashboard.build(["~/wordmark-domains-runs/forge-20261130-1200"], "forge.html")
 
-Entrée : results.json de chaque passage (verdicts[].domains[tld].state / cost /
+Input: the results.json of each run (verdicts[].domains[tld].state / cost /
 price_kind / venue / url / note, tm_verdict, tm_markets, tm_conflicts, pos,
-gloss, zipf, distinctiveness, decision, reason). Facultatif : un CSV de
-métadonnées par mot (name|word, origin|field, family, rationale, risk_flag,
-lexical_class), un CSV de gloses anglaises (word, gloss_en), le brief YAML
-(budget, plafonds, champ du produit). Les données sont embarquées : la page
-s'ouvre sans serveur ; étoiles et notes restent dans le navigateur.
+gloss, zipf, distinctiveness, decision, reason). Optional: a per-word
+metadata CSV (name|word, origin|field, family, rationale, risk_flag,
+lexical_class), a CSV of English glosses (word, gloss_en), the YAML brief
+(budget, caps, product field). The data is embedded, so the page opens
+without a server. Stars and notes stay in the browser.
 """
 
 from __future__ import annotations
@@ -101,7 +101,7 @@ def collect(runs: list[str | Path], *, names_csv=None, glosses_csv=None, brief=N
 
 def render(payload: dict) -> str:
     template = resources.files("wordmark_domains").joinpath(TEMPLATE).read_text(encoding="utf-8")
-    assert MARKER in template, "gabarit sans marqueur de données"
+    assert MARKER in template, "template has no data marker"
     return template.replace(MARKER, json.dumps(payload, ensure_ascii=False))
 
 
@@ -116,13 +116,13 @@ def build(runs: list[str | Path], out: str | Path, *, names_csv=None, glosses_cs
 
 
 def add_arguments(p: argparse.ArgumentParser) -> None:
-    p.add_argument("--run", action="append", required=True, help="répertoire d'un passage (results.json), répétable")
-    p.add_argument("--out", required=True, help="fichier HTML à écrire")
-    p.add_argument("--names", help="CSV de métadonnées par mot (name/word, origin/field, family, rationale, risk_flag)")
-    p.add_argument("--glosses", help="CSV word,gloss_en : définitions anglaises")
-    p.add_argument("--brief", help="brief YAML (budget_total_usd, max_price_usd, project.field)")
+    p.add_argument("--run", action="append", required=True, help="run directory (results.json); repeatable")
+    p.add_argument("--out", required=True, help="HTML file to write")
+    p.add_argument("--names", help="per-word metadata CSV (name/word, origin/field, family, rationale, risk_flag)")
+    p.add_argument("--glosses", help="CSV word,gloss_en: English definitions")
+    p.add_argument("--brief", help="YAML brief (budget_total_usd, max_price_usd, project.field)")
     p.add_argument("--title", default="Naming studio")
-    p.add_argument("--open", action="store_true", help="ouvre la page dans le navigateur par défaut")
+    p.add_argument("--open", action="store_true", help="open the page in the default browser")
 
 
 def main_from_args(args: argparse.Namespace) -> int:

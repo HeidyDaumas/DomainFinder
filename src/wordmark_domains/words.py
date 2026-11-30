@@ -1,11 +1,11 @@
-"""Mots candidats : lecture, normalisation, filtres locaux. Aucun appel réseau.
+"""Candidate words: reading, normalisation, local filters. No network calls.
 
-Un mot rejeté ici ne coûte aucune requête. Les raisons de rejet sont des
-chaînes lisibles (« doublon », « longueur 3 < 4 », « Zipf 4.8 > 4.5 »,
-« nature adverb hors noun/verb/adjective »), reprises telles quelles dans le
-rapport. La distinctivité (generic / descriptive / suggestive / arbitrary /
-unknown) vient de l'appelant quand il connaît le produit ; l'outil n'y
-ajoute que deux règles sûres : adjectif élogieux et mot-clé du produit.
+A word rejected here costs no request. Rejection reasons are readable
+strings ("duplicate", "length 3 < 4", "Zipf 4.8 > 4.5: word too frequent",
+"part of speech adverb not in adjective/noun/verb"), copied as is into the
+report. Distinctiveness (generic / descriptive / suggestive / arbitrary /
+unknown) comes from the caller when it knows the product. The tool only
+adds two safe rules: laudatory adjective and product keyword.
 """
 
 from __future__ import annotations
@@ -62,13 +62,13 @@ def normalize_pos(raw: str | None) -> str:
 @dataclass
 class Word:
     word: str
-    pos: str = ""                       # noun | verb | adjective | "noun,verb" | "" (inconnue)
+    pos: str = ""                       # noun | verb | adjective | "noun,verb" | "" (unknown)
     gloss: str = ""
     distinctiveness: str = "unknown"    # generic | descriptive | suggestive | arbitrary | unknown
     distinctiveness_reason: str = ""
-    zipf: float | None = None           # fréquence wordfreq, None si hors lexique
-    saturated: bool = False             # racine usée par la tech (names.saturated)
-    rejected: str | None = None         # raison du rejet par les filtres locaux, None si retenu
+    zipf: float | None = None           # wordfreq frequency, None if not in the lexicon
+    saturated: bool = False             # root worn out by tech names (names.saturated)
+    rejected: str | None = None         # why the local filters rejected it, None if kept
 
     def to_dict(self) -> dict:
         return asdict(self)
@@ -96,9 +96,10 @@ def _from_obj(obj) -> Word:
 
 
 def parse(source) -> list[Word]:
-    """Lit des candidats depuis : une liste de dicts ou de chaînes ; un chemin
-    vers un CSV à en-tête (`word,pos[,gloss,distinctiveness,…]`), un JSON, ou
-    un texte à un mot par ligne (`#` commente) ; ou directement ce texte."""
+    """Read candidates from a list of dicts or strings; from a path to a CSV
+    with a header (`word,pos[,gloss,distinctiveness,…]`), a JSON file, or a
+    text file with one word per line (`#` starts a comment); or from that
+    text directly."""
     if isinstance(source, dict):
         return [_from_obj(source)]
     if isinstance(source, (list, tuple)):
@@ -130,7 +131,7 @@ def parse(source) -> list[Word]:
 
 
 def keyword_hit(word: str, keywords: set[str]) -> str | None:
-    """Mot-clé du produit égal au mot, à son pluriel/singulier, ou à une lettre près."""
+    """Product keyword equal to the word, to its plural/singular, or one letter away."""
     if word in keywords:
         return word
     for v in number_variants(word):
@@ -144,8 +145,8 @@ def keyword_hit(word: str, keywords: set[str]) -> str | None:
 
 
 def apply_filters(words: list[Word], cfg: dict, *, use_zipf: bool = True) -> list[Word]:
-    """Renseigne zipf, saturated, distinctiveness et rejected sur chaque mot,
-    dans l'ordre reçu. Ne supprime rien : le rapport liste les filtrés."""
+    """Set zipf, saturated, distinctiveness and rejected on each word, in
+    the order received. Removes nothing: the report lists the filtered words."""
     names = cfg.get("names") or {}
     allowed = set(names.get("pos") or ["noun", "verb", "adjective"])
     length = names.get("length") or {}
@@ -164,40 +165,40 @@ def apply_filters(words: list[Word], cfg: dict, *, use_zipf: bool = True) -> lis
 
         if w.word in laudatory:
             w.distinctiveness = "descriptive"
-            w.distinctiveness_reason = "adjectif élogieux : descriptif quel que soit le produit"
+            w.distinctiveness_reason = "laudatory adjective: descriptive whatever the product"
         elif (hit := keyword_hit(w.word, keywords)) and w.distinctiveness != "generic":
             w.distinctiveness = "descriptive"
-            w.distinctiveness_reason = f"mot-clé du produit : {hit}"
+            w.distinctiveness_reason = f"product keyword: {hit}"
 
         if w.word in seen:
-            w.rejected = "doublon"
+            w.rejected = "duplicate"
             continue
         seen.add(w.word)
 
         reasons: list[str] = []
         if not w.word:
-            reasons.append("mot vide")
+            reasons.append("empty word")
         elif not re.fullmatch(r"[a-z]+", w.word):
-            reasons.append("caractères hors a-z (un seul mot, sans tiret, chiffre ni espace)")
+            reasons.append("characters outside a-z (one word, no hyphen, digit or space)")
         else:
             if len(w.word) < lo:
-                reasons.append(f"longueur {len(w.word)} < {lo}")
+                reasons.append(f"length {len(w.word)} < {lo}")
             elif len(w.word) > hi:
-                reasons.append(f"longueur {len(w.word)} > {hi}")
+                reasons.append(f"length {len(w.word)} > {hi}")
             if use_zipf:
                 if w.zipf is None:
-                    reasons.append("hors lexique wordfreq (Zipf inconnu)")
+                    reasons.append("not in the wordfreq lexicon (Zipf unknown)")
                 elif w.zipf < zmin:
-                    reasons.append(f"Zipf {w.zipf:.1f} < {zmin} : mot trop rare")
+                    reasons.append(f"Zipf {w.zipf:.1f} < {zmin}: word too rare")
                 elif w.zipf > zmax:
-                    reasons.append(f"Zipf {w.zipf:.1f} > {zmax} : mot trop fréquent")
+                    reasons.append(f"Zipf {w.zipf:.1f} > {zmax}: word too frequent")
         if w.pos:
             poses = set(w.pos.split(","))
             if not poses & allowed:
-                reasons.append(f"nature {w.pos} hors {'/'.join(sorted(allowed))}")
+                reasons.append(f"part of speech {w.pos} not in {'/'.join(sorted(allowed))}")
         if w.distinctiveness == "generic":
-            reasons.append("générique pour le produit")
-        w.rejected = " ; ".join(reasons) or None
+            reasons.append("generic for the product")
+        w.rejected = "; ".join(reasons) or None
     return words
 
 

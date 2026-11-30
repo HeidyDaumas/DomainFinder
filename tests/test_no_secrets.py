@@ -1,11 +1,11 @@
-"""Le dépôt ne contient aucune clé d'API, ni fichier .env, même ignoré par git."""
+"""The repository holds no API key and no .env file, not even one ignored by git."""
 
 import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 SKIP_DIRS = {".git", ".venv", "__pycache__", ".pytest_cache", "dist", "build"}
-# Une vraie valeur : au moins 16 caractères après le nom de la variable.
+# A real value: at least 16 characters after the variable name.
 PATTERNS = [
     re.compile(r"gd_pat_[A-Za-z0-9_\-]{16,}"),
     re.compile(r"(?:DYNADOT_API_KEY|GODADDY_PAT|PORKBUN_API_KEY|PORKBUN_SECRET_KEY|TLDSPY_API_KEY)"
@@ -23,7 +23,7 @@ def files():
 
 def test_no_env_file_in_the_repository():
     env_files = [p.relative_to(ROOT) for p in files() if p.name == ".env" or p.name.startswith(".env.")]
-    assert env_files == [], f"fichier de clés dans le dépôt : {env_files}"
+    assert env_files == [], f"key file in the repository: {env_files}"
 
 
 def test_no_api_key_value_in_any_file():
