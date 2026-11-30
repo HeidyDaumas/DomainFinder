@@ -17,6 +17,10 @@ whose .com **and** .ai can both be bought, then total price, cheapest first.
 A single-file HTML page (`dashboard.html`) lets you filter, sort and rate the
 names.
 
+> **AI agents:** to install this repository, follow [AGENTS.md](AGENTS.md).
+> It starts by asking the user whether you may do it all yourself. Then it
+> covers the install and the setup, with interactive questions at each step.
+
 > **No trademark is checked.** A free domain says nothing about trademarks.
 > Before buying, have the shortlist checked (INPI, EUIPO, USPTO) by a
 > trademark attorney.
@@ -38,10 +42,15 @@ Requirements: [`uv`](https://docs.astral.sh/uv/) and Python 3.11 or later.
 
 - `uv tool install --editable .` puts `wordmark-domains` and
   `wordmark-domains-mcp` on your PATH;
-- the skill is linked into `~/.claude/skills/` (Claude Code) and
-  `~/.agents/skills/` (Codex). An existing `wordmark-domains` link is
+- the two skills (`wordmark-domains`, and `wordmark-domains-update`, which
+  every skill runs first) are linked into `~/.claude/skills/` (Claude Code)
+  and `~/.agents/skills/` (Codex). Existing links with the same names are
   replaced;
 - with `--mcp`: `claude mcp add --scope user wordmark-domains -- wordmark-domains mcp`.
+
+Right after the install, run the setup (next section). An agent that
+installs the repository does it with you in the same session
+([AGENTS.md](AGENTS.md)).
 
 Codex can also use the MCP server, in `~/.codex/config.toml`:
 
@@ -51,8 +60,8 @@ command = "wordmark-domains"
 args = ["mcp"]
 ```
 
-Uninstall: `uv tool uninstall wordmark-domains`, then remove the two
-`wordmark-domains` links from the skills folders.
+Uninstall: `uv tool uninstall wordmark-domains`, then remove the
+`wordmark-domains*` links from the skills folders.
 
 ## Onboarding and API keys
 
@@ -79,6 +88,7 @@ appears anywhere in the project. Keys are read from the environment or from
 wordmark-domains setup                   # status: folder, which keys are set (never their value), preferences
 wordmark-domains setup set domains.budget_total_usd=20000 domains.aftermarket.browser_fetch=false
 wordmark-domains setup key DYNADOT_API_KEY   # hidden input, in your own terminal
+wordmark-domains setup key GODADDY_PAT --from-clipboard   # from the clipboard: never printed, clipboard cleared
 wordmark-domains setup --ip              # public IP, to allow on Dynadot
 wordmark-domains apis                    # which price sources work
 wordmark-domains setup done              # marks the onboarding as done
@@ -126,6 +136,22 @@ Useful `search` options: `--tlds com,ai`, `--max-price com=3000`,
 
 Time: one to two seconds per word. Responses are cached for 7 days
 (`~/.cache/wordmark-domains`), so a rerun costs almost nothing.
+
+## Updates
+
+Every skill starts with an update check. It fetches from GitHub at most once
+a day and never blocks a request. When a newer version exists, the agent asks
+whether to install it (`skill/wordmark-domains-update`). By hand:
+
+```bash
+wordmark-domains update --check     # is there a newer version?
+wordmark-domains update             # git pull --ff-only, then ./install.sh
+wordmark-domains update --snooze    # do not offer this version again
+```
+
+The update refuses to run when your clone has local changes or commits: it
+never merges or overwrites anything. Restart Claude Code or Codex afterwards
+so the skills reload.
 
 ## What a search produces
 

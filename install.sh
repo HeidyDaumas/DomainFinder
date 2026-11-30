@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Installs wordmark-domains for Claude Code and Codex. Everything can be undone:
 #   uv tool uninstall wordmark-domains
-#   rm ~/.claude/skills/wordmark-domains ~/.agents/skills/wordmark-domains   (links)
+#   rm ~/.claude/skills/wordmark-domains* ~/.agents/skills/wordmark-domains*   (links)
 #
 #   ./install.sh          command + skill (Claude Code, Codex)
 #   ./install.sh --mcp    also registers the MCP server in Claude Code
@@ -28,8 +28,11 @@ link_skill() {
   ln -sfn "$SKILL" "$dest"
   echo "→ $label skill: $dest"
 }
-link_skill "$HOME/.claude/skills" "Claude Code" "wordmark-domains"
-link_skill "$HOME/.agents/skills" "Codex" "wordmark-domains"
+for name in wordmark-domains wordmark-domains-update; do
+  SKILL="$ROOT/skill/$name"
+  link_skill "$HOME/.claude/skills" "Claude Code" "$name"
+  link_skill "$HOME/.agents/skills" "Codex" "$name"
+done
 
 if [[ "${1:-}" == "--mcp" ]]; then
   if command -v claude >/dev/null 2>&1; then
@@ -42,7 +45,15 @@ fi
 
 cat <<MSG
 
-Done. Restart Claude Code or Codex so they see the skill, then ask for
+Installed. Next step: the setup (onboarding), right now:
+
+  wordmark-domains setup --json
+  then follow skill/wordmark-domains/references/onboarding.md
+  (extensions, budget, consent for protected sale pages, optional API keys)
+
+AI agent running this script: guide the user through that setup in this same
+session, as described in AGENTS.md, before reporting that you are done.
+
+Afterwards, restart Claude Code or Codex so they load the skill, then ask for
 example: "find names on the theme of the sea with the .com and .ai available".
-First step: wordmark-domains setup (onboarding, optional API keys).
 MSG

@@ -14,6 +14,14 @@ this skill does not cover it.
 
 Reply in the user's language.
 
+## Before anything: update check
+
+Once per session, before step 0, run `wordmark-domains update --check --json`
+(it fetches at most once a day). Only if `status` is `update_available`,
+follow `../wordmark-domains-update/SKILL.md`: it asks the user whether to
+install the new version. Any other status, a failure, or a missing command:
+carry on silently.
+
 ## 0. First use: onboarding
 
 Run `wordmark-domains setup --json` (no terminal: MCP tool `setup_status`).

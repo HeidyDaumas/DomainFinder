@@ -166,6 +166,15 @@ def setup_status() -> dict:
 
 
 @server.tool(annotations=READ_ONLY)
+def check_update() -> dict:
+    """Is a newer version of wordmark-domains available on the machine that runs
+    this server? Fetches at most once a day. Installing the update is done on
+    that machine (`wordmark-domains update`), then the server is restarted."""
+    from . import update
+    return update.check()
+
+
+@server.tool(annotations=READ_ONLY)
 def check_word(word: str, pos: str = "", tlds: list[str] | None = None) -> dict:
     """Immediate check of a single word (5 to 15 s): state and price of the
     priority domains, decision. No trademark is checked."""

@@ -154,6 +154,58 @@ def set_secret(name: str, value: str) -> None:
     os.environ[name] = value
 
 
+# Commands that read / clear the system clipboard, tried in order.
+_CLIPBOARD_READ = [["pbpaste"], ["wl-paste", "--no-newline"], ["xclip", "-selection", "clipboard", "-o"],
+                   ["xsel", "--clipboard", "--output"], ["powershell", "-NoProfile", "-Command", "Get-Clipboard"]]
+_CLIPBOARD_CLEAR = {"pbpaste": (["pbcopy"], ""), "wl-paste": (["wl-copy", "--clear"], None),
+                    "xclip": (["xclip", "-selection", "clipboard", "-i"], ""),
+                    "xsel": (["xsel", "--clipboard", "--clear"], None),
+                    "powershell": (["powershell", "-NoProfile", "-Command", "Set-Clipboard -Value $null"], None)}
+# Known shapes, so that whatever happens to be in the clipboard is not saved as a key.
+KEY_PREFIXES = {"GODADDY_PAT": "gd_pat_"}
+
+
+def read_clipboard() -> tuple[str | None, str | None]:
+    """(clipboard text, command used). (None, None) when no clipboard command works."""
+    import shutil
+    import subprocess
+
+    for cmd in _CLIPBOARD_READ:
+        if shutil.which(cmd[0]) is None:
+            continue
+        try:
+            out = subprocess.run(cmd, capture_output=True, text=True, timeout=5, check=True).stdout
+        except (OSError, subprocess.SubprocessError):
+            continue
+        return out, cmd[0]
+    return None, None
+
+
+def clear_clipboard(tool: str | None) -> bool:
+    import subprocess
+
+    spec = _CLIPBOARD_CLEAR.get(tool or "")
+    if not spec:
+        return False
+    cmd, stdin = spec
+    try:
+        subprocess.run(cmd, input=stdin, text=True, capture_output=True, timeout=5, check=True)
+    except (OSError, subprocess.SubprocessError):
+        return False
+    return True
+
+
+def check_key_shape(name: str, value: str) -> None:
+    """Refuses clipboard content that cannot be the key: several lines, spaces,
+    too short or too long, or the wrong prefix for a known key."""
+    v = value.strip()
+    if not v or "\n" in v or " " in v or not 8 <= len(v) <= 512:
+        raise ValueError("the clipboard does not hold a single key (empty, several lines, spaces or odd length)")
+    prefix = KEY_PREFIXES.get(name)
+    if prefix and not v.startswith(prefix):
+        raise ValueError(f"the clipboard does not look like a {name} (it should start with {prefix})")
+
+
 def mark_done() -> str:
     data = load_user_config()
     stamp = datetime.now(timezone.utc).isoformat(timespec="seconds")

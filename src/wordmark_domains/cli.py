@@ -9,6 +9,7 @@ trademark is checked.
   wordmark-domains dashboard --run DIR [--run DIR…]      HTML dashboard over one or more runs
   wordmark-domains apis                                  which price sources are active
   wordmark-domains config                                effective configuration
+  wordmark-domains update  [--check] [--snooze] [--json] check for a newer version, install it
   wordmark-domains mcp     [--http --port 8765]          MCP server (ChatGPT, Claude Code, Codex)
 
 For an agent: `--json` on setup, filter and search; check always returns JSON.
@@ -183,17 +184,30 @@ def cmd_setup(args) -> int:
                   file=sys.stderr)
             return 2
         name = rest[0]
-        if sys.stdin.isatty():
+        tool = None
+        if args.from_clipboard:
+            # The key goes from the clipboard to the .env file: it never appears in
+            # a terminal, a conversation or this command's output.
+            value, tool = S.read_clipboard()
+            if value is None:
+                print("refused: no clipboard command found (pbpaste, wl-paste, xclip, xsel, powershell)",
+                      file=sys.stderr)
+                return 2
+        elif sys.stdin.isatty():
             import getpass
             value = getpass.getpass(f"{name} (hidden input): ")
         else:
             value = sys.stdin.readline()
         try:
+            if args.from_clipboard:
+                S.check_key_shape(name, value)
             S.set_secret(name, value)
         except ValueError as e:
             print(f"refused: {e}", file=sys.stderr)
             return 2
         print(f"{name} saved to {S.env_path()} (value not shown)")
+        if args.from_clipboard:
+            print("clipboard cleared" if S.clear_clipboard(tool) else "clipboard not cleared: clear it yourself")
         return 0
     if action == "done":
         print(f"onboarding done: {S.mark_done()}")
@@ -225,6 +239,46 @@ def cmd_setup(args) -> int:
     print(f"               product {p['product'] or '—'}")
     if ip:
         print(f"Public IP:     {ip} (allow it in Dynadot, Tools → API)")
+    return 0
+
+
+def cmd_update(args) -> int:
+    from . import update as U
+
+    if args.snooze:
+        info = U.snooze()
+    elif args.check:
+        info = U.check(force=args.force)
+    else:
+        info = U.apply(reinstall=not args.no_reinstall)
+    if args.json:
+        print(json.dumps(info, ensure_ascii=False, indent=2))
+        return 0 if info.get("status") != "error" else 1
+    st = info.get("status")
+    if st in ("not_git", "no_upstream"):
+        print(info["message"])
+        return 0
+    if info.get("fetch_error") and not info.get("fetched"):
+        print(f"could not reach the remote: {info['fetch_error']}")
+    if "applied" in info:
+        if info["applied"]:
+            print(f"updated {(info.get('previous') or '')[:7]} -> {(info.get('current') or '')[:7]}"
+                  + ("" if info.get("installed") in (None, True) else " (reinstall failed: run ./install.sh)"))
+            for c in info.get("changes") or []:
+                print(f"  {c}")
+            print("Restart Claude Code or Codex to load the updated skills.")
+        else:
+            print(info.get("message") or f"not updated ({st})")
+        return 0 if info["applied"] or info.get("message") == "already up to date" else 1
+    if st == "up_to_date":
+        print(f"up to date ({(info.get('current') or '')[:7]} on {info.get('upstream')})")
+    else:
+        word = "update available" if st == "update_available" else "update snoozed"
+        print(f"{word}: {info['behind']} new commit(s) on {info.get('upstream')}")
+        for c in info.get("changes") or []:
+            print(f"  {c}")
+        if st == "update_available":
+            print("install: wordmark-domains update    not now: wordmark-domains update --snooze")
     return 0
 
 
@@ -288,7 +342,17 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("values", nargs="*", help="set: dotted.key=value…; key: NAME")
     p.add_argument("--json", action="store_true", help="status as JSON (for an agent)")
     p.add_argument("--ip", action="store_true", help="also show the public IP (one request)")
+    p.add_argument("--from-clipboard", action="store_true",
+                   help="key: read the value from the clipboard (never printed), then clear the clipboard")
     p.set_defaults(func=cmd_setup)
+
+    p = sub.add_parser("update", help="check for a newer version of wordmark-domains and install it")
+    p.add_argument("--check", action="store_true", help="only check (fetches at most once a day)")
+    p.add_argument("--force", action="store_true", help="with --check: fetch now, ignore the daily limit")
+    p.add_argument("--snooze", action="store_true", help="stop offering the current new version")
+    p.add_argument("--no-reinstall", action="store_true", help="update the code but skip ./install.sh")
+    p.add_argument("--json", action="store_true", help="JSON output (for an agent)")
+    p.set_defaults(func=cmd_update)
 
     p = sub.add_parser("mcp", help="MCP server (stdio by default, --http for ChatGPT)")
     p.add_argument("--http", action="store_true", help="Streamable HTTP instead of stdio")
